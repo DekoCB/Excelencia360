@@ -134,7 +134,7 @@ class FlujoCajaService
         $ingresos = Pago::query()
             ->where('estado', EstadoPagoEnum::APROBADO)
             ->where('turno_caja_id', $turno->id)
-            ->with(['concepto', 'cargoAdicional', 'recibo'])
+            ->with(['concepto', 'cargoAdicional', 'recibo', 'registradoPor'])
             ->get()
             ->map(fn (Pago $pago) => [
                 'tipo' => 'ingreso',
@@ -143,10 +143,12 @@ class FlujoCajaService
                 'metodo' => $pago->metodo->label(),
                 'monto' => (float) $pago->monto,
                 'comprobanteUrl' => $pago->recibo?->getFirstMediaUrl('pdf') ?: null,
+                'registradoPor' => $pago->registradoPor?->name,
             ]);
 
         $egresos = Egreso::query()
             ->where('turno_caja_id', $turno->id)
+            ->with('registradoPor')
             ->get()
             ->map(fn (Egreso $egreso) => [
                 'tipo' => 'egreso',
@@ -155,6 +157,7 @@ class FlujoCajaService
                 'metodo' => $egreso->metodo->label(),
                 'monto' => (float) $egreso->monto,
                 'comprobanteUrl' => $egreso->getFirstMediaUrl('comprobante') ?: null,
+                'registradoPor' => $egreso->registradoPor?->name,
             ]);
 
         return $ingresos->concat($egresos)->sortByDesc('fecha')->values();
@@ -177,7 +180,7 @@ class FlujoCajaService
             ->where('estado', EstadoPagoEnum::APROBADO)
             ->whereBetween('fecha_aprobacion', [$inicio, $fin])
             ->when($usuarioId !== null, fn ($query) => $query->where('registrado_por', $usuarioId))
-            ->with(['concepto', 'cargoAdicional', 'recibo'])
+            ->with(['concepto', 'cargoAdicional', 'recibo', 'registradoPor'])
             ->get()
             ->map(fn (Pago $pago) => [
                 'tipo' => 'ingreso',
@@ -186,11 +189,13 @@ class FlujoCajaService
                 'metodo' => $pago->metodo->label(),
                 'monto' => (float) $pago->monto,
                 'comprobanteUrl' => $pago->recibo?->getFirstMediaUrl('pdf') ?: null,
+                'registradoPor' => $pago->registradoPor?->name,
             ]);
 
         $egresos = Egreso::query()
             ->whereBetween('fecha_egreso', [$inicio, $fin])
             ->when($usuarioId !== null, fn ($query) => $query->where('registrado_por', $usuarioId))
+            ->with('registradoPor')
             ->get()
             ->map(fn (Egreso $egreso) => [
                 'tipo' => 'egreso',
@@ -199,6 +204,7 @@ class FlujoCajaService
                 'metodo' => $egreso->metodo->label(),
                 'monto' => (float) $egreso->monto,
                 'comprobanteUrl' => $egreso->getFirstMediaUrl('comprobante') ?: null,
+                'registradoPor' => $egreso->registradoPor?->name,
             ]);
 
         return $ingresos->concat($egresos)->sortByDesc('fecha')->values();

@@ -61,6 +61,9 @@ class Egreso extends Model implements HasMedia
         return EgresoFactory::new();
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por');

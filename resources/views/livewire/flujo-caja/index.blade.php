@@ -437,6 +437,9 @@ new #[Layout('layouts.app')] class extends Component
                             <p class="text-ink">{{ $movimiento['concepto'] }}</p>
                             <p class="text-xs text-ink-faint">
                                 {{ $movimiento['fecha']->format('d/m/Y') }} · {{ $movimiento['metodo'] }}
+                                @if ($movimiento['registradoPor'])
+                                    · {{ $movimiento['registradoPor'] }}
+                                @endif
                                 @if ($movimiento['comprobanteUrl'])
                                     · <a href="{{ $movimiento['comprobanteUrl'] }}" target="_blank" class="font-medium text-accent hover:underline">Comprobante</a>
                                 @endif

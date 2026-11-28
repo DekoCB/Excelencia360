@@ -77,6 +77,7 @@
                 <th>Tipo</th>
                 <th>Concepto</th>
                 <th>Método</th>
+                <th>Registrado por</th>
                 <th class="monto-col">Monto</th>
             </tr>
         </thead>
@@ -87,10 +88,11 @@
                     <td>{{ $movimiento['tipo'] === 'ingreso' ? 'Ingreso' : 'Egreso' }}</td>
                     <td>{{ $movimiento['concepto'] }}</td>
                     <td>{{ $movimiento['metodo'] }}</td>
+                    <td>{{ $movimiento['registradoPor'] ?? '—' }}</td>
                     <td class="monto-col">{{ $movimiento['tipo'] === 'ingreso' ? '+' : '−' }} S/ {{ number_format($movimiento['monto'], 2) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="sin-datos">Sin movimientos en {{ $mesLabel }}.</td></tr>
+                <tr><td colspan="6" class="sin-datos">Sin movimientos en {{ $mesLabel }}.</td></tr>
             @endforelse
         </tbody>
     </table>

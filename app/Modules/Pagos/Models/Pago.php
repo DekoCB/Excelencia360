@@ -107,6 +107,9 @@ class Pago extends Model implements HasMedia
         return $this->belongsTo(CargoAdicional::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por');
