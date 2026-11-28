@@ -24,9 +24,7 @@
 
     <div class="firma-carta">
         <div class="linea"></div>
-        <p class="nombre">{{ mb_strtoupper(config('institucion.gerente_general')) }}</p>
-        <p>GERENTE GENERAL</p>
-        <p>{{ mb_strtoupper(config('institucion.nombre')) }}</p>
+        <p class="nombre">{{ mb_strtoupper(config('institucion.nombre')) }}</p>
     </div>
 
     <p class="pie-generado">Constancia N.° {{ str_pad((string) $matricula->id, 6, '0', STR_PAD_LEFT) }} · generada el {{ now()->format('d/m/Y H:i') }}</p>

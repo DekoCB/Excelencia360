@@ -107,9 +107,7 @@
 
     <div class="firma">
         <div class="linea"></div>
-        <p class="nombre">{{ mb_strtoupper(config('institucion.gerente_general')) }}</p>
-        <p>GERENTE GENERAL</p>
-        <p>{{ mb_strtoupper(config('institucion.nombre')) }}</p>
+        <p class="nombre">{{ mb_strtoupper(config('institucion.nombre')) }}</p>
     </div>
 
     <p class="pie-codigo">N.° {{ $certificado->numero }}</p>
