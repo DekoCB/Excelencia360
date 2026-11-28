@@ -6,10 +6,19 @@
 
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($servicios as $indice => $servicio)
-                <div x-data x-reveal.{{ $indice * 60 }} @class(['h-full', 'sm:col-span-2' => $loop->first])>
+                <div x-data x-reveal.{{ $indice * 60 }} @class(['relative h-full', 'sm:col-span-2' => $loop->first])>
+                    @if ($modoEdicion)
+                        <x-landing.elemento-herramientas :id="$servicio['id']" coleccion="servicios" :es-primero="$indice === 0" :es-ultimo="$indice === count($servicios) - 1" />
+                    @endif
                     <x-landing.service-card :servicio="$servicio" :featured="$loop->first" />
                 </div>
             @endforeach
         </div>
+
+        @if ($modoEdicion)
+            <div class="mt-6 text-center">
+                <x-secondary-button type="button" wire:click="editarElemento('servicios', null)" x-on:click="$dispatch('open-modal', 'editar-elemento-landing')">+ Agregar servicio</x-secondary-button>
+            </div>
+        @endif
     </div>
 </section>

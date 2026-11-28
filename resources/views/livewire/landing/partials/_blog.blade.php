@@ -7,7 +7,10 @@
         @if ($blog !== [])
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($blog as $indice => $entrada)
-                    <div x-data x-reveal.{{ $indice * 80 }} class="h-full">
+                    <div x-data x-reveal.{{ $indice * 80 }} class="relative h-full">
+                        @if ($modoEdicion)
+                            <x-landing.elemento-herramientas :id="$entrada['id']" coleccion="blog" :es-primero="$indice === 0" :es-ultimo="$indice === count($blog) - 1" />
+                        @endif
                         <x-landing.blog-card :entrada="$entrada" />
                     </div>
                 @endforeach
@@ -26,6 +29,12 @@
                     <x-landing.cta-button href="#cursos" size="sm">Explorar cursos</x-landing.cta-button>
                     <x-landing.cta-button href="#contacto" variant="secondary" size="sm">Contáctanos</x-landing.cta-button>
                 </div>
+            </div>
+        @endif
+
+        @if ($modoEdicion)
+            <div class="mt-6 text-center">
+                <x-secondary-button type="button" wire:click="editarElemento('blog', null)" x-on:click="$dispatch('open-modal', 'editar-elemento-landing')">+ Agregar publicación</x-secondary-button>
             </div>
         @endif
     </div>

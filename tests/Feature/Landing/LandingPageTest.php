@@ -177,4 +177,55 @@ class LandingPageTest extends TestCase
 
         $this->get('/')->assertSee('Nuevo título de prueba');
     }
+
+    public function test_direccion_puede_agregar_editar_reordenar_y_eliminar_un_curso(): void
+    {
+        $direccion = User::factory()->create();
+        $direccion->assignRole(RolEnum::DIRECCION->value);
+
+        $testable = Volt::actingAs($direccion)->test('landing.index')
+            ->call('editarElemento', 'cursos', null)
+            ->set('elementoTitulo', 'Curso de prueba')
+            ->set('elementoCuerpo', 'Descripción del curso de prueba')
+            ->set('elementoDatos.slug', 'curso-de-prueba')
+            ->set('elementoDatos.categoria', 'Pruebas')
+            ->call('guardarElemento');
+
+        $this->assertDatabaseHas('landing_elementos', [
+            'coleccion' => 'cursos',
+            'titulo' => 'Curso de prueba',
+        ]);
+
+        $nuevo = LandingElemento::query()->where('titulo', 'Curso de prueba')->first();
+
+        $testable->call('editarElemento', 'cursos', $nuevo->id)
+            ->assertSet('elementoTitulo', 'Curso de prueba')
+            ->set('elementoTitulo', 'Curso de prueba editado')
+            ->call('guardarElemento');
+
+        $this->assertDatabaseHas('landing_elementos', [
+            'id' => $nuevo->id,
+            'titulo' => 'Curso de prueba editado',
+        ]);
+
+        $ordenAntesDeMover = LandingElemento::query()->find($nuevo->id)->orden;
+        $testable->call('moverElemento', $nuevo->id, 'arriba');
+        $this->assertLessThan($ordenAntesDeMover, LandingElemento::query()->find($nuevo->id)->orden);
+
+        $testable->call('eliminarElemento', $nuevo->id);
+        $this->assertDatabaseMissing('landing_elementos', ['id' => $nuevo->id]);
+    }
+
+    public function test_un_docente_no_puede_agregar_un_curso(): void
+    {
+        $docente = User::factory()->create();
+        $docente->assignRole(RolEnum::DOCENTE->value);
+
+        rescue(fn () => Volt::actingAs($docente)->test('landing.index')
+            ->call('editarElemento', 'cursos', null)
+            ->set('elementoTitulo', 'Curso intruso')
+            ->call('guardarElemento'), report: false);
+
+        $this->assertDatabaseMissing('landing_elementos', ['titulo' => 'Curso intruso']);
+    }
 }

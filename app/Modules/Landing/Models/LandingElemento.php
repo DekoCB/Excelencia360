@@ -72,6 +72,7 @@ class LandingElemento extends Model implements HasMedia
 
         return match ($this->coleccion) {
             'cursos' => [
+                'id' => $this->id,
                 'slug' => $datos['slug'] ?? null,
                 'nombre' => $this->titulo,
                 'subtitulo' => $this->subtitulo,
@@ -87,6 +88,7 @@ class LandingElemento extends Model implements HasMedia
                 'imagen' => $imagen,
             ],
             'blog' => [
+                'id' => $this->id,
                 'titulo' => $this->titulo,
                 'extracto' => $this->cuerpo,
                 'categoria' => $datos['categoria'] ?? null,
@@ -96,6 +98,7 @@ class LandingElemento extends Model implements HasMedia
                 'imagen' => $imagen,
             ],
             default => [
+                'id' => $this->id,
                 'nombre' => $this->titulo,
                 'titulo' => $this->titulo,
                 'descripcion' => $this->cuerpo,

@@ -6,10 +6,19 @@
 
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($cursos as $indice => $curso)
-                <div x-data x-reveal.{{ $indice * 80 }} class="h-full">
+                <div x-data x-reveal.{{ $indice * 80 }} class="relative h-full">
+                    @if ($modoEdicion)
+                        <x-landing.elemento-herramientas :id="$curso['id']" coleccion="cursos" :es-primero="$indice === 0" :es-ultimo="$indice === count($cursos) - 1" />
+                    @endif
                     <x-landing.course-card :curso="$curso" />
                 </div>
             @endforeach
         </div>
+
+        @if ($modoEdicion)
+            <div class="mt-6 text-center">
+                <x-secondary-button type="button" wire:click="editarElemento('cursos', null)" x-on:click="$dispatch('open-modal', 'editar-elemento-landing')">+ Agregar curso</x-secondary-button>
+            </div>
+        @endif
     </div>
 </section>

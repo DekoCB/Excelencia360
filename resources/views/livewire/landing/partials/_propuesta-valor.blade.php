@@ -6,12 +6,21 @@
 
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($propuestaValor as $indice => $bloque)
-                <div x-data x-reveal.{{ $indice * 80 }}>
+                <div x-data x-reveal.{{ $indice * 80 }} class="relative">
+                    @if ($modoEdicion)
+                        <x-landing.elemento-herramientas :id="$bloque['id']" coleccion="propuesta_valor" :es-primero="$indice === 0" :es-ultimo="$indice === count($propuestaValor) - 1" />
+                    @endif
                     <x-landing.feature-card :icon="$bloque['icono']" :title="$bloque['titulo']">
                         {{ $bloque['descripcion'] }}
                     </x-landing.feature-card>
                 </div>
             @endforeach
         </div>
+
+        @if ($modoEdicion)
+            <div class="mt-6 text-center">
+                <x-secondary-button type="button" wire:click="editarElemento('propuesta_valor', null)" x-on:click="$dispatch('open-modal', 'editar-elemento-landing')">+ Agregar bloque</x-secondary-button>
+            </div>
+        @endif
     </div>
 </section>

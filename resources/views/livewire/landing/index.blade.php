@@ -22,6 +22,21 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
 
     public $imagenEdicion = null;
 
+    public string $elementoColeccion = '';
+
+    public ?int $editandoElementoId = null;
+
+    public string $elementoTitulo = '';
+
+    public string $elementoSubtitulo = '';
+
+    public string $elementoCuerpo = '';
+
+    /** @var array<string, string> */
+    public array $elementoDatos = [];
+
+    public $elementoImagen = null;
+
     public string $nombre = '';
 
     public string $email = '';
@@ -85,6 +100,77 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
 
         $this->editandoClave = null;
         $this->dispatch('close-modal', 'editar-texto-landing');
+    }
+
+    /**
+     * Abre el editor de un elemento de una colección (cursos,
+     * servicios, valores, propuesta de valor, blog). $id null abre el
+     * formulario vacío para crear uno nuevo en esa colección.
+     */
+    public function editarElemento(string $coleccion, ?int $id, LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        $this->elementoColeccion = $coleccion;
+        $this->editandoElementoId = $id;
+        $this->elementoImagen = null;
+
+        if ($id === null) {
+            $this->elementoTitulo = '';
+            $this->elementoSubtitulo = '';
+            $this->elementoCuerpo = '';
+            $this->elementoDatos = [];
+
+            return;
+        }
+
+        $elemento = $contenido->elemento($id);
+        $this->elementoTitulo = $elemento->titulo ?? '';
+        $this->elementoSubtitulo = $elemento->subtitulo ?? '';
+        $this->elementoCuerpo = $elemento->cuerpo ?? '';
+        $this->elementoDatos = $elemento->datos ?? [];
+    }
+
+    public function guardarElemento(LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        if ($this->elementoColeccion === '') {
+            return;
+        }
+
+        $this->validate([
+            'elementoTitulo' => 'required|string|max:150',
+            'elementoSubtitulo' => 'nullable|string|max:150',
+            'elementoCuerpo' => 'nullable|string|max:2000',
+            'elementoImagen' => 'nullable|image|max:4096',
+            'elementoDatos.*' => 'nullable|string|max:150',
+        ]);
+
+        $contenido->guardarElemento($this->elementoColeccion, $this->editandoElementoId, [
+            'titulo' => $this->elementoTitulo,
+            'subtitulo' => $this->elementoSubtitulo ?: null,
+            'cuerpo' => $this->elementoCuerpo ?: null,
+            'datos' => array_filter($this->elementoDatos, fn (string $valor) => $valor !== ''),
+        ], $this->elementoImagen);
+
+        $this->elementoColeccion = '';
+        $this->editandoElementoId = null;
+        $this->dispatch('close-modal', 'editar-elemento-landing');
+    }
+
+    public function eliminarElemento(int $id, LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        $contenido->eliminarElemento($id);
+    }
+
+    public function moverElemento(int $id, string $direccion, LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        $contenido->moverElemento($id, $direccion);
     }
 
     public function enviarMensaje(SolicitudContactoService $service): void
@@ -218,6 +304,121 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
                     <x-primary-button type="submit" wire:loading.attr="disabled" wire:target="guardarTexto">
                         <span wire:loading.remove wire:target="guardarTexto">Guardar</span>
                         <span wire:loading wire:target="guardarTexto">Guardando…</span>
+                    </x-primary-button>
+                </div>
+            </form>
+        </x-modal>
+
+        <x-modal name="editar-elemento-landing" max-width="lg">
+            <form wire:submit="guardarElemento" class="space-y-4 p-6">
+                <h2 class="font-brand text-lg font-bold text-e360-heading">
+                    {{ $editandoElementoId ? 'Editar' : 'Agregar' }} {{ ['cursos' => 'curso', 'servicios' => 'servicio', 'valores' => 'valor', 'propuesta_valor' => 'bloque', 'blog' => 'publicación'][$elementoColeccion] ?? 'elemento' }}
+                </h2>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="elementoTitulo" value="Título" />
+                        <x-text-input wire:model="elementoTitulo" id="elementoTitulo" class="mt-1 block w-full" />
+                        <x-input-error :messages="$errors->get('elementoTitulo')" class="mt-1" />
+                    </div>
+
+                    @if ($elementoColeccion === 'cursos')
+                        <div>
+                            <x-input-label for="elementoSubtitulo" value="Subtítulo (opcional)" />
+                            <x-text-input wire:model="elementoSubtitulo" id="elementoSubtitulo" class="mt-1 block w-full" />
+                        </div>
+                    @endif
+                </div>
+
+                <div>
+                    <x-input-label for="elementoCuerpo" :value="$elementoColeccion === 'blog' ? 'Extracto' : 'Descripción'" />
+                    <textarea wire:model="elementoCuerpo" id="elementoCuerpo" rows="3" class="mt-1 block w-full rounded-md border-e360-border text-sm text-e360-heading focus:border-e360-primary focus:ring-e360-primary"></textarea>
+                    <x-input-error :messages="$errors->get('elementoCuerpo')" class="mt-1" />
+                </div>
+
+                @if (in_array($elementoColeccion, ['valores', 'servicios', 'propuesta_valor'], true))
+                    <div>
+                        <x-input-label for="elementoDatos.icono" value="Ícono (nombre de Heroicons, ej. academic-cap)" />
+                        <x-text-input wire:model="elementoDatos.icono" id="elementoDatos.icono" class="mt-1 block w-full" />
+                    </div>
+                @endif
+
+                @if ($elementoColeccion === 'cursos')
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div>
+                            <x-input-label for="elementoDatos.slug" value="Slug (url)" />
+                            <x-text-input wire:model="elementoDatos.slug" id="elementoDatos.slug" class="mt-1 block w-full" />
+                            <x-input-error :messages="$errors->get('elementoDatos.slug')" class="mt-1" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.categoria" value="Categoría" />
+                            <x-text-input wire:model="elementoDatos.categoria" id="elementoDatos.categoria" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.icono" value="Ícono" />
+                            <x-text-input wire:model="elementoDatos.icono" id="elementoDatos.icono" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.modalidad" value="Modalidad" />
+                            <x-text-input wire:model="elementoDatos.modalidad" id="elementoDatos.modalidad" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.duracion" value="Duración" />
+                            <x-text-input wire:model="elementoDatos.duracion" id="elementoDatos.duracion" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.precio" value="Precio" />
+                            <x-text-input wire:model="elementoDatos.precio" id="elementoDatos.precio" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.certificacion" value="Certificación" />
+                            <x-text-input wire:model="elementoDatos.certificacion" id="elementoDatos.certificacion" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.docente" value="Docente" />
+                            <x-text-input wire:model="elementoDatos.docente" id="elementoDatos.docente" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.horario" value="Horario" />
+                            <x-text-input wire:model="elementoDatos.horario" id="elementoDatos.horario" class="mt-1 block w-full" />
+                        </div>
+                    </div>
+                @endif
+
+                @if ($elementoColeccion === 'blog')
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <x-input-label for="elementoDatos.categoria" value="Categoría" />
+                            <x-text-input wire:model="elementoDatos.categoria" id="elementoDatos.categoria" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.fecha" value="Fecha" />
+                            <x-text-input wire:model="elementoDatos.fecha" id="elementoDatos.fecha" type="date" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.autor" value="Autor" />
+                            <x-text-input wire:model="elementoDatos.autor" id="elementoDatos.autor" class="mt-1 block w-full" />
+                        </div>
+                        <div>
+                            <x-input-label for="elementoDatos.url" value="Enlace completo (opcional)" />
+                            <x-text-input wire:model="elementoDatos.url" id="elementoDatos.url" class="mt-1 block w-full" />
+                        </div>
+                    </div>
+                @endif
+
+                @if (in_array($elementoColeccion, ['cursos', 'blog'], true))
+                    <div>
+                        <x-input-label for="elementoImagen" value="Imagen (opcional)" />
+                        <input wire:model="elementoImagen" id="elementoImagen" type="file" accept="image/*" class="mt-1 block w-full text-sm">
+                        <x-input-error :messages="$errors->get('elementoImagen')" class="mt-1" />
+                    </div>
+                @endif
+
+                <div class="flex justify-end gap-3">
+                    <x-secondary-button type="button" x-on:click="$dispatch('close'); $wire.elementoColeccion = ''">Cancelar</x-secondary-button>
+                    <x-primary-button type="submit" wire:loading.attr="disabled" wire:target="guardarElemento">
+                        <span wire:loading.remove wire:target="guardarElemento">Guardar</span>
+                        <span wire:loading wire:target="guardarElemento">Guardando…</span>
                     </x-primary-button>
                 </div>
             </form>
