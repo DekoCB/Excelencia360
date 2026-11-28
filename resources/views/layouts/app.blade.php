@@ -23,7 +23,7 @@
             <!-- Sidebar (desktop) -->
             <aside class="sidebar-desktop relative hidden w-72 shrink-0 flex-col border-r border-border bg-surface transition-all duration-300 ease-in-out md:flex">
                 <div class="flex h-16 items-center border-b border-border px-4">
-                    <a href="{{ route('dashboard') }}" wire:navigate>
+                    <a href="{{ route('landing') }}" wire:navigate>
                         <x-application-logo />
                     </a>
                 </div>
@@ -63,7 +63,9 @@
                 class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-border bg-surface md:hidden"
             >
                 <div class="flex h-16 items-center justify-between border-b border-border px-4">
-                    <x-application-logo />
+                    <a href="{{ route('landing') }}" wire:navigate>
+                        <x-application-logo />
+                    </a>
                     <button @click="sidebarOpen = false" class="rounded-md p-2 text-ink-faint hover:bg-surface-2">
                         <x-heroicon-o-x-mark class="h-5 w-5" />
                     </button>
