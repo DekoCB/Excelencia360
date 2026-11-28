@@ -2,12 +2,21 @@
 
 namespace Tests\Feature\Landing;
 
+use App\Modules\Landing\Database\Seeders\LandingContenidoSeeder;
+use App\Modules\Landing\Models\LandingElemento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(LandingContenidoSeeder::class);
+    }
 
     public function test_la_pagina_publica_carga_sin_autenticarse_con_la_identidad_de_excelencia_360(): void
     {
@@ -51,8 +60,6 @@ class LandingPageTest extends TestCase
 
     public function test_el_blog_sin_publicaciones_muestra_un_estado_vacio_en_vez_de_contenido_ficticio(): void
     {
-        config()->set('institucion.blog', []);
-
         $this->get('/')
             ->assertOk()
             ->assertSee('Pronto publicaremos nuestras primeras entradas');
@@ -60,14 +67,18 @@ class LandingPageTest extends TestCase
 
     public function test_el_blog_con_publicaciones_las_lista(): void
     {
-        config()->set('institucion.blog', [[
+        LandingElemento::query()->create([
+            'coleccion' => 'blog',
+            'orden' => 0,
             'titulo' => 'Cómo organizar tu tiempo para estudiar en línea',
-            'extracto' => 'Consejos para aprovechar la modalidad virtual.',
-            'categoria' => 'Aprendizaje virtual',
-            'fecha' => '2026-09-14',
-            'autor' => 'Equipo Excelencia 360',
-            'url' => '/blog/organizar-tu-tiempo',
-        ]]);
+            'cuerpo' => 'Consejos para aprovechar la modalidad virtual.',
+            'datos' => [
+                'categoria' => 'Aprendizaje virtual',
+                'fecha' => '2026-09-14',
+                'autor' => 'Equipo Excelencia 360',
+                'url' => '/blog/organizar-tu-tiempo',
+            ],
+        ]);
 
         $this->get('/')
             ->assertOk()

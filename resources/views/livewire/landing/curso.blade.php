@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Landing\Services\LandingContenidoService;
 use App\Shared\Support\Institucion;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -7,16 +8,17 @@ use Livewire\Volt\Component;
 
 /**
  * Página pública de un curso (/cursos/{slug}). Los datos salen de
- * config/institucion.php; la ficha solo muestra los campos definidos.
+ * landing_elementos (coleccion "cursos"); la ficha solo muestra los
+ * campos definidos.
  */
 new #[Layout('layouts.landing')] class extends Component
 {
     /** @var array<string, mixed> */
     public array $curso = [];
 
-    public function mount(string $slug): void
+    public function mount(string $slug, LandingContenidoService $contenido): void
     {
-        $this->curso = Institucion::curso($slug) ?? abort(404);
+        $this->curso = $contenido->cursoPorSlug($slug)?->paraTarjeta() ?? abort(404);
     }
 
     public function rendering(View $view): void
@@ -25,7 +27,7 @@ new #[Layout('layouts.landing')] class extends Component
             ->layoutData(['metaDescription' => $this->curso['descripcion']]);
     }
 
-    public function with(): array
+    public function with(LandingContenidoService $contenido): array
     {
         $ficha = array_filter([
             ['icono' => 'computer-desktop', 'etiqueta' => 'Modalidad', 'valor' => $this->curso['modalidad'] ?? null],
@@ -36,10 +38,11 @@ new #[Layout('layouts.landing')] class extends Component
             ['icono' => 'banknotes', 'etiqueta' => 'Inversión', 'valor' => $this->curso['precio'] ?? null],
         ], fn (array $dato) => filled($dato['valor']));
 
-        $otrosCursos = array_values(array_filter(
-            Institucion::cursos(),
-            fn (array $otro) => $otro['slug'] !== $this->curso['slug'],
-        ));
+        $otrosCursos = $contenido->coleccion('cursos')
+            ->map(fn ($elemento) => $elemento->paraTarjeta())
+            ->reject(fn (array $otro) => $otro['slug'] === $this->curso['slug'])
+            ->values()
+            ->all();
 
         return [
             'ficha' => $ficha,
@@ -93,7 +96,7 @@ new #[Layout('layouts.landing')] class extends Component
                         <div class="overflow-hidden rounded-2xl border border-e360-border bg-white shadow-sm shadow-e360-heading/5">
                             <div class="relative flex aspect-[16/9] items-center justify-center bg-e360-primary-tint">
                                 @if (! empty($curso['imagen']))
-                                    <img src="{{ asset($curso['imagen']) }}" alt="" class="h-full w-full object-cover">
+                                    <img src="{{ $curso['imagen'] }}" alt="" class="h-full w-full object-cover">
                                 @else
                                     <x-landing.marca-360 :dot="false" class="absolute -right-10 -top-12 h-52 w-52 text-e360-primary/25" />
                                     <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-e360-primary-deep shadow-md shadow-e360-primary-deep/10">

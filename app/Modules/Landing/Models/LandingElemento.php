@@ -56,4 +56,51 @@ class LandingElemento extends Model implements HasMedia
     {
         $this->addMediaCollection('imagen')->singleFile();
     }
+
+    /**
+     * Adapta este elemento al arreglo que espera cada tarjeta de la
+     * landing (course-card/service-card/value-card/feature-card/
+     * blog-card ya existentes, construidas antes de este modelo) --
+     * así esas tarjetas no cambian, solo lo que las alimenta.
+     *
+     * @return array<string, mixed>
+     */
+    public function paraTarjeta(): array
+    {
+        $datos = $this->datos ?? [];
+        $imagen = $this->getFirstMediaUrl('imagen') ?: null;
+
+        return match ($this->coleccion) {
+            'cursos' => [
+                'slug' => $datos['slug'] ?? null,
+                'nombre' => $this->titulo,
+                'subtitulo' => $this->subtitulo,
+                'categoria' => $datos['categoria'] ?? null,
+                'icono' => $datos['icono'] ?? null,
+                'descripcion' => $this->cuerpo,
+                'modalidad' => $datos['modalidad'] ?? null,
+                'duracion' => $datos['duracion'] ?? null,
+                'precio' => $datos['precio'] ?? null,
+                'certificacion' => $datos['certificacion'] ?? null,
+                'docente' => $datos['docente'] ?? null,
+                'horario' => $datos['horario'] ?? null,
+                'imagen' => $imagen,
+            ],
+            'blog' => [
+                'titulo' => $this->titulo,
+                'extracto' => $this->cuerpo,
+                'categoria' => $datos['categoria'] ?? null,
+                'fecha' => $datos['fecha'] ?? null,
+                'autor' => $datos['autor'] ?? null,
+                'url' => $datos['url'] ?? null,
+                'imagen' => $imagen,
+            ],
+            default => [
+                'nombre' => $this->titulo,
+                'titulo' => $this->titulo,
+                'descripcion' => $this->cuerpo,
+                'icono' => $datos['icono'] ?? null,
+            ],
+        };
+    }
 }

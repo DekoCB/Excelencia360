@@ -22,7 +22,7 @@
 <article {{ $attributes->class(['group flex h-full flex-col overflow-hidden rounded-2xl border border-e360-border bg-white transition duration-300 hover:-translate-y-1 hover:border-e360-primary/40 hover:shadow-xl hover:shadow-e360-heading/5']) }}>
     <div class="relative aspect-[16/9] overflow-hidden bg-e360-primary-tint">
         @if (! empty($curso['imagen']))
-            <img src="{{ asset($curso['imagen']) }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+            <img src="{{ $curso['imagen'] }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
         @else
             <x-landing.marca-360 :dot="false" class="absolute -right-10 -top-12 h-52 w-52 text-e360-primary/25 transition duration-500 group-hover:rotate-12" />
             <div class="absolute inset-0 flex items-center justify-center">

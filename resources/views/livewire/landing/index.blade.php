@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Landing\Services\LandingContenidoService;
 use App\Modules\Landing\Services\SolicitudContactoService;
 use App\Shared\Support\Institucion;
 use Illuminate\Validation\Rule;
@@ -80,11 +81,18 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
         ];
     }
 
-    public function with(): array
+    public function with(LandingContenidoService $contenido): array
     {
         return [
             'institucion' => config('institucion'),
             'asuntos' => Institucion::asuntosContacto(),
+            'contenido' => $contenido,
+            'pilares' => $contenido->coleccion('pilares')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
+            'propuestaValor' => $contenido->coleccion('propuesta_valor')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
+            'valores' => $contenido->coleccion('valores')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
+            'servicios' => $contenido->coleccion('servicios')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
+            'cursos' => $contenido->coleccion('cursos')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
+            'blog' => $contenido->coleccion('blog')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
         ];
     }
 }; ?>

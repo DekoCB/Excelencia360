@@ -13,7 +13,7 @@
 <article {{ $attributes->class(['group flex h-full flex-col overflow-hidden rounded-2xl border border-e360-border bg-white transition duration-300 hover:-translate-y-1 hover:border-e360-primary/40 hover:shadow-xl hover:shadow-e360-heading/5']) }}>
     <div class="relative aspect-[16/9] overflow-hidden bg-e360-secondary-tint">
         @if (! empty($entrada['imagen']))
-            <img src="{{ asset($entrada['imagen']) }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+            <img src="{{ $entrada['imagen'] }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
         @else
             <div class="flex h-full items-center justify-center text-e360-secondary/40">
                 <x-heroicon-o-newspaper class="h-12 w-12" aria-hidden="true" />

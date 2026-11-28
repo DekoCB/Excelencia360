@@ -1,12 +1,4 @@
 @php
-    // Ideas que ya están en la descripción oficial, resaltadas como lista.
-    $pilares = [
-        ['icono' => 'squares-2x2', 'texto' => 'Formación en diferentes áreas'],
-        ['icono' => 'shield-check', 'texto' => 'Sólida base ética'],
-        ['icono' => 'briefcase', 'texto' => 'Capaces de actuar en el mundo laboral'],
-        ['icono' => 'flag', 'texto' => 'Compromiso con el desarrollo del país'],
-    ];
-
     $ficha = [
         ['etiqueta' => 'Razón social', 'valor' => $institucion['razon_social']],
         ['etiqueta' => 'RUC', 'valor' => $institucion['ruc']],
@@ -20,7 +12,7 @@
 <section id="conocenos" class="bg-e360-surface py-20 sm:py-24 lg:py-28" aria-labelledby="conocenos-titulo">
     <div class="mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div x-data x-reveal class="lg:col-span-7">
-            <x-landing.section-title eyebrow="Conócenos" align="left" :compact="true">
+            <x-landing.section-title :eyebrow="$contenido->texto('conocenos.eyebrow', 'Conócenos')" align="left" :compact="true">
                 <span id="conocenos-titulo">{{ mb_strtoupper($institucion['nombre']) }}</span>
             </x-landing.section-title>
 
@@ -34,13 +26,13 @@
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-e360-primary-tint text-e360-primary-deep">
                             <x-dynamic-component :component="'heroicon-o-'.$pilar['icono']" class="h-[18px] w-[18px]" aria-hidden="true" />
                         </span>
-                        {{ $pilar['texto'] }}
+                        {{ $pilar['titulo'] }}
                     </li>
                 @endforeach
             </ul>
 
             <div class="mt-8">
-                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4">Ver misión y visión</x-landing.cta-button>
+                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>
             </div>
         </div>
 
