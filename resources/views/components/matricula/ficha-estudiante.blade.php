@@ -34,6 +34,7 @@
     'editCelular' => '',
     'editEmail' => '',
     'editEstado' => '',
+    'editTelefonosAdicionales' => [],
     'estadosCiviles' => [],
     'estadosEstudiante' => [],
     'mostrandoFormDocumento' => false,
@@ -124,6 +125,23 @@
                         <x-input-error :messages="$errors->get('editEstado')" class="mt-1" />
                     </div>
                 </div>
+
+                <div class="border-t border-border pt-4">
+                    <x-input-label value="Celulares adicionales" />
+                    <div class="mt-1 space-y-2">
+                        @foreach ($editTelefonosAdicionales as $indice => $fila)
+                            <div class="flex items-center gap-2">
+                                <x-text-input wire:model="editTelefonosAdicionales.{{ $indice }}.numero" placeholder="Número" class="block w-full" />
+                                <x-text-input wire:model="editTelefonosAdicionales.{{ $indice }}.descripcion" placeholder="¿De quién es? Ej. Papá, Trabajo" class="block w-full" />
+                                <button type="button" wire:click="quitarTelefonoAdicional({{ $indice }})" class="shrink-0 text-sm text-danger hover:underline">Quitar</button>
+                            </div>
+                            <x-input-error :messages="$errors->get('editTelefonosAdicionales.'.$indice.'.numero')" />
+                            <x-input-error :messages="$errors->get('editTelefonosAdicionales.'.$indice.'.descripcion')" />
+                        @endforeach
+                    </div>
+                    <button type="button" wire:click="agregarTelefonoAdicional" class="mt-2 text-sm font-medium text-accent hover:underline">+ Agregar otro celular</button>
+                </div>
+
                 <p class="text-xs text-ink-faint">El DNI no se puede cambiar desde aquí: de él dependen el correo institucional y el acceso al sistema.</p>
                 <div class="flex justify-end gap-3">
                     <x-secondary-button type="button" wire:click="cancelarEdicionDatosPersonales">Cancelar</x-secondary-button>
@@ -139,7 +157,12 @@
                     <dd class="text-ink">
                         {{ $estudiante->celular ?? '—' }}
                         @foreach ($estudiante->telefonos as $telefono)
-                            <span class="block text-ink-dim">{{ $telefono->numero }}</span>
+                            <span class="block text-ink-dim">
+                                {{ $telefono->numero }}
+                                @if ($telefono->descripcion)
+                                    <span class="text-ink-faint">({{ $telefono->descripcion }})</span>
+                                @endif
+                            </span>
                         @endforeach
                     </dd>
                 </div>

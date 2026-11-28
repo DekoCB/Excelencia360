@@ -76,6 +76,15 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $editCelular = '';
 
+    /**
+     * Celulares adicionales en edición -- mismo formato que en
+     * matricula/registrar.blade.php, ['numero' => string, 'descripcion'
+     * => string] por fila (ver MatriculaService::sincronizarTelefonosAdicionales()).
+     *
+     * @var list<array{numero: string, descripcion: string}>
+     */
+    public array $editTelefonosAdicionales = [];
+
     public string $editEmail = '';
 
     public string $editEstado = '';
@@ -123,6 +132,20 @@ new #[Layout('layouts.app')] class extends Component
         $this->editCelular = $this->estudiante->celular ?? '';
         $this->editEmail = $this->estudiante->email ?? '';
         $this->editEstado = $this->estudiante->estado->value;
+        $this->editTelefonosAdicionales = $this->estudiante->telefonos
+            ->map(fn ($telefono) => ['numero' => $telefono->numero, 'descripcion' => $telefono->descripcion ?? ''])
+            ->all();
+    }
+
+    public function agregarTelefonoAdicional(): void
+    {
+        $this->editTelefonosAdicionales[] = ['numero' => '', 'descripcion' => ''];
+    }
+
+    public function quitarTelefonoAdicional(int $indice): void
+    {
+        unset($this->editTelefonosAdicionales[$indice]);
+        $this->editTelefonosAdicionales = array_values($this->editTelefonosAdicionales);
     }
 
     public function cancelarEdicionDatosPersonales(): void
@@ -143,6 +166,8 @@ new #[Layout('layouts.app')] class extends Component
             'editCelular' => 'nullable|regex:/^9[0-9]{8}$/',
             'editEmail' => 'nullable|email|max:150',
             'editEstado' => 'required|string|in:'.implode(',', array_column(EstadoEstudianteEnum::cases(), 'value')),
+            'editTelefonosAdicionales.*.numero' => 'nullable|regex:/^9[0-9]{8}$/',
+            'editTelefonosAdicionales.*.descripcion' => 'nullable|string|max:50',
         ]);
 
         $service->actualizarDatosPersonales($this->estudiante, [
@@ -155,6 +180,9 @@ new #[Layout('layouts.app')] class extends Component
             'email' => $datos['editEmail'] ?: null,
             'estado' => $datos['editEstado'],
         ]);
+
+        $service->sincronizarTelefonosAdicionales($this->estudiante, $this->editTelefonosAdicionales);
+        $this->estudiante->load('telefonos');
 
         $this->editandoDatosPersonales = false;
 
@@ -614,6 +642,7 @@ new #[Layout('layouts.app')] class extends Component
         :edit-celular="$editCelular"
         :edit-email="$editEmail"
         :edit-estado="$editEstado"
+        :edit-telefonos-adicionales="$editTelefonosAdicionales"
         :estados-civiles="$estadosCiviles"
         :estados-estudiante="$estadosEstudiante"
         :mostrando-form-documento="$mostrandoFormDocumento"

@@ -117,6 +117,30 @@ class MatriculaService
     }
 
     /**
+     * Reemplaza por completo los celulares adicionales del estudiante por
+     * los de `$telefonos` -- más simple que diffear altas/bajas/ediciones
+     * fila por fila, y la lista nunca es tan larga como para que importe
+     * el costo de recrearla entera en cada guardado.
+     *
+     * @param  list<array{numero: string, descripcion: ?string}>  $telefonos
+     */
+    public function sincronizarTelefonosAdicionales(Estudiante $estudiante, array $telefonos): void
+    {
+        $estudiante->telefonos()->delete();
+
+        foreach ($telefonos as $fila) {
+            if ($fila['numero'] === '') {
+                continue;
+            }
+
+            $estudiante->telefonos()->create([
+                'numero' => (string) new Telefono($fila['numero']),
+                'descripcion' => $fila['descripcion'] ?: null,
+            ]);
+        }
+    }
+
+    /**
      * Sin fecha de nacimiento (dato ahora opcional -- ver
      * registrarEstudiantesDesdeFilas()) no hay forma de saber la edad: se
      * asume que no es menor, ya que en este sistema el apoderado no es

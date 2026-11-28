@@ -320,9 +320,10 @@ class MatriculaPermisosTest extends TestCase
             ->set('fechaNacimiento', now()->subYears(30)->format('Y-m-d'))
             ->set('celular', '987654321')
             ->call('agregarCelular')
-            ->set('celularesAdicionales.0', '912345678')
+            ->set('celularesAdicionales.0.numero', '912345678')
+            ->set('celularesAdicionales.0.descripcion', 'Papá')
             ->call('agregarCelular')
-            ->set('celularesAdicionales.1', '923456789')
+            ->set('celularesAdicionales.1.numero', '923456789')
             ->call('avanzar')
             ->assertHasNoErrors()
             ->assertSet('paso', 3)
@@ -333,8 +334,8 @@ class MatriculaPermisosTest extends TestCase
         $estudiante = Estudiante::query()->where('dni', '55667722')->firstOrFail();
 
         $this->assertSame(2, $estudiante->telefonos()->count());
-        $this->assertDatabaseHas('estudiante_telefonos', ['estudiante_id' => $estudiante->id, 'numero' => '912345678']);
-        $this->assertDatabaseHas('estudiante_telefonos', ['estudiante_id' => $estudiante->id, 'numero' => '923456789']);
+        $this->assertDatabaseHas('estudiante_telefonos', ['estudiante_id' => $estudiante->id, 'numero' => '912345678', 'descripcion' => 'Papá']);
+        $this->assertDatabaseHas('estudiante_telefonos', ['estudiante_id' => $estudiante->id, 'numero' => '923456789', 'descripcion' => null]);
     }
 
     public function test_quitar_celular_adicional_lo_remueve_de_la_lista(): void
@@ -346,11 +347,11 @@ class MatriculaPermisosTest extends TestCase
 
         Volt::test('matricula.registrar')
             ->call('agregarCelular')
-            ->set('celularesAdicionales.0', '912345678')
+            ->set('celularesAdicionales.0.numero', '912345678')
             ->call('agregarCelular')
-            ->set('celularesAdicionales.1', '923456789')
+            ->set('celularesAdicionales.1.numero', '923456789')
             ->call('quitarCelular', 0)
-            ->assertSet('celularesAdicionales', ['923456789']);
+            ->assertSet('celularesAdicionales', [['numero' => '923456789', 'descripcion' => '']]);
     }
 
     public function test_descargar_pdf_del_dni_solo_esta_disponible_con_ambas_caras(): void

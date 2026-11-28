@@ -49,8 +49,11 @@ new class extends Component
      * Celulares adicionales, solo para mayores de edad (ver
      * EstudianteTelefono) -- el menor de edad se comunica a través del
      * celular del apoderado, no tiene sentido pedirle más de uno propio.
+     * Cada fila es ['numero' => string, 'descripcion' => string] -- la
+     * descripción dice de quién es el celular (ej. "Papá", "Trabajo"),
+     * sin ella una lista de números sueltos no decía nada.
      *
-     * @var list<string>
+     * @var list<array{numero: string, descripcion: string}>
      */
     public array $celularesAdicionales = [];
 
@@ -143,7 +146,7 @@ new class extends Component
 
     public function agregarCelular(): void
     {
-        $this->celularesAdicionales[] = '';
+        $this->celularesAdicionales[] = ['numero' => '', 'descripcion' => ''];
     }
 
     public function quitarCelular(int $indice): void
@@ -164,7 +167,8 @@ new class extends Component
                 'estadoCivil' => 'nullable|string|in:'.implode(',', array_column(EstadoCivilEnum::cases(), 'value')),
                 'direccion' => 'nullable|string|max:150',
                 'celular' => ['nullable', 'string', $this->reglaCelular()],
-                'celularesAdicionales.*' => ['nullable', 'string', $this->reglaCelular()],
+                'celularesAdicionales.*.numero' => ['nullable', 'string', $this->reglaCelular()],
+                'celularesAdicionales.*.descripcion' => ['nullable', 'string', 'max:50'],
             ]);
 
             if (! $service->dniDisponible($this->dni)) {
@@ -297,9 +301,12 @@ new class extends Component
                 $documentoService->subir($estudiante, TipoDocumentoEnum::CONSTANCIA, $this->constanciaArchivo, auth()->id());
             }
 
-            foreach ($this->celularesAdicionales as $numero) {
-                if ($numero !== '') {
-                    $estudiante->telefonos()->create(['numero' => (string) new Telefono($numero)]);
+            foreach ($this->celularesAdicionales as $fila) {
+                if ($fila['numero'] !== '') {
+                    $estudiante->telefonos()->create([
+                        'numero' => (string) new Telefono($fila['numero']),
+                        'descripcion' => $fila['descripcion'] ?: null,
+                    ]);
                 }
             }
 
@@ -413,12 +420,14 @@ new class extends Component
                     <div class="sm:col-span-2">
                         <x-input-label value="Celulares adicionales (opcional)" />
                         <div class="mt-1 space-y-2">
-                            @foreach ($celularesAdicionales as $indice => $numero)
+                            @foreach ($celularesAdicionales as $indice => $fila)
                                 <div class="flex items-center gap-2">
-                                    <x-text-input wire:model="celularesAdicionales.{{ $indice }}" class="block w-full" />
-                                    <button type="button" wire:click="quitarCelular({{ $indice }})" class="text-sm text-danger hover:underline">Quitar</button>
+                                    <x-text-input wire:model="celularesAdicionales.{{ $indice }}.numero" placeholder="Número" class="block w-full" />
+                                    <x-text-input wire:model="celularesAdicionales.{{ $indice }}.descripcion" placeholder="¿De quién es? Ej. Papá, Trabajo" class="block w-full" />
+                                    <button type="button" wire:click="quitarCelular({{ $indice }})" class="shrink-0 text-sm text-danger hover:underline">Quitar</button>
                                 </div>
-                                <x-input-error :messages="$errors->get('celularesAdicionales.'.$indice)" />
+                                <x-input-error :messages="$errors->get('celularesAdicionales.'.$indice.'.numero')" />
+                                <x-input-error :messages="$errors->get('celularesAdicionales.'.$indice.'.descripcion')" />
                             @endforeach
                         </div>
                         <button type="button" wire:click="agregarCelular" class="mt-2 text-sm font-medium text-accent hover:underline">+ Agregar otro celular</button>

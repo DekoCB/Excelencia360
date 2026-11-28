@@ -82,6 +82,9 @@ new class extends Component
 
     public string $editCelular = '';
 
+    /** @var list<array{numero: string, descripcion: string}> */
+    public array $editTelefonosAdicionales = [];
+
     public string $editEmail = '';
 
     public string $editEstado = '';
@@ -154,6 +157,20 @@ new class extends Component
         $this->editCelular = $estudiante->celular ?? '';
         $this->editEmail = $estudiante->email ?? '';
         $this->editEstado = $estudiante->estado->value;
+        $this->editTelefonosAdicionales = $estudiante->telefonos
+            ->map(fn ($telefono) => ['numero' => $telefono->numero, 'descripcion' => $telefono->descripcion ?? ''])
+            ->all();
+    }
+
+    public function agregarTelefonoAdicional(): void
+    {
+        $this->editTelefonosAdicionales[] = ['numero' => '', 'descripcion' => ''];
+    }
+
+    public function quitarTelefonoAdicional(int $indice): void
+    {
+        unset($this->editTelefonosAdicionales[$indice]);
+        $this->editTelefonosAdicionales = array_values($this->editTelefonosAdicionales);
     }
 
     public function cancelarEdicionDatosPersonales(): void
@@ -174,6 +191,8 @@ new class extends Component
             'editCelular' => 'nullable|regex:/^9[0-9]{8}$/',
             'editEmail' => 'nullable|email|max:150',
             'editEstado' => 'required|string|in:'.implode(',', array_column(EstadoEstudianteEnum::cases(), 'value')),
+            'editTelefonosAdicionales.*.numero' => 'nullable|regex:/^9[0-9]{8}$/',
+            'editTelefonosAdicionales.*.descripcion' => 'nullable|string|max:50',
         ]);
 
         $estudiante = Estudiante::query()->findOrFail($this->estudianteId);
@@ -188,6 +207,8 @@ new class extends Component
             'email' => $datos['editEmail'] ?: null,
             'estado' => $datos['editEstado'],
         ]);
+
+        $service->sincronizarTelefonosAdicionales($estudiante, $this->editTelefonosAdicionales);
 
         $this->editandoDatosPersonales = false;
     }
@@ -635,6 +656,7 @@ new class extends Component
                     :edit-celular="$editCelular"
                     :edit-email="$editEmail"
                     :edit-estado="$editEstado"
+                    :edit-telefonos-adicionales="$editTelefonosAdicionales"
                     :estados-civiles="$estadosCiviles"
                     :estados-estudiante="$estadosEstudiante"
                     :mostrando-form-documento="$mostrandoFormDocumento"
