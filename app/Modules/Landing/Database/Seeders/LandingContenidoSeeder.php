@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Landing\Database\Seeders;
+
+use App\Modules\Landing\Models\LandingContenido;
+use App\Modules\Landing\Models\LandingElemento;
+use Illuminate\Database\Seeder;
+
+/**
+ * Siembra en landing_contenidos/landing_elementos el contenido que
+ * hoy está hardcodeado en los partials de la landing y en
+ * config/institucion.php, para que el editor visual (ver backlog del
+ * "modo editor") tenga algo que mostrar/editar desde el primer
+ * momento, viéndose idéntico a la landing de hoy. Se guarda solo una
+ * vez: si ya hay filas, no pisa ediciones reales hechas desde el
+ * editor.
+ */
+class LandingContenidoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (LandingContenido::query()->exists()) {
+            return;
+        }
+
+        foreach ($this->textos() as $clave => $valor) {
+            LandingContenido::query()->create(['clave' => $clave, 'valor' => $valor]);
+        }
+
+        foreach ($this->elementos() as $coleccion => $items) {
+            foreach ($items as $orden => $item) {
+                LandingElemento::query()->create([
+                    'coleccion' => $coleccion,
+                    'orden' => $orden,
+                    ...$item,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function textos(): array
+    {
+        return [
+            'hero.badge' => 'Formación y capacitación · Modalidad virtual',
+            'hero.titulo' => 'Educación que impulsa tu futuro',
+            'hero.subtitulo' => 'Formación y capacitación especializada para desarrollar tus competencias y prepararte para los nuevos desafíos profesionales.',
+            'hero.cta_primario' => 'Explorar cursos',
+            'hero.cta_secundario' => 'Conócenos',
+            'hero.pie' => 'Institución de formación y capacitación',
+
+            'propuesta_valor.eyebrow' => 'Propuesta de valor',
+            'propuesta_valor.subtitulo' => 'Cuatro principios que sostienen cada uno de nuestros cursos y servicios.',
+            'propuesta_valor.titulo' => 'Lo que nos define',
+
+            'conocenos.eyebrow' => 'Conócenos',
+            'conocenos.cta' => 'Ver misión y visión',
+
+            'mision_vision.eyebrow' => 'Nuestro rumbo',
+            'mision_vision.subtitulo' => 'Hacia dónde vamos y cómo lo hacemos.',
+            'mision_vision.titulo' => 'Misión y visión',
+            'mision_vision.mision' => config('institucion.mision'),
+            'mision_vision.vision' => config('institucion.vision'),
+
+            'valores.eyebrow' => 'Valores',
+            'valores.subtitulo' => 'Los principios que guían nuestro trabajo con cada estudiante.',
+            'valores.titulo' => 'Nuestros valores',
+
+            'cursos.eyebrow' => 'Cursos',
+            'cursos.subtitulo' => 'Programas de formación en modalidad virtual, orientados al desarrollo de competencias.',
+            'cursos.titulo' => 'Nuestros cursos',
+
+            'servicios.eyebrow' => 'Servicios',
+            'servicios.subtitulo' => 'Además de los cursos, acompañamos a personas y organizaciones con estos servicios.',
+            'servicios.titulo' => 'Nuestros servicios',
+
+            'blog.eyebrow' => 'Blog',
+            'blog.subtitulo' => 'Artículos y novedades sobre formación, capacitación y aprendizaje virtual.',
+            'blog.titulo' => 'Blog',
+            'blog.vacio_titulo' => 'Pronto publicaremos nuestras primeras entradas',
+            'blog.vacio_texto' => 'Estamos preparando artículos y novedades. Mientras tanto, puedes conocer nuestros cursos o escribirnos si tienes una consulta.',
+
+            'contacto.eyebrow' => 'Contacto',
+            'contacto.subtitulo' => '¿Tienes dudas sobre un curso o un servicio? Escríbenos y te respondemos.',
+            'contacto.titulo' => 'Contáctanos',
+            'contacto.ficha_titulo' => 'Datos institucionales',
+        ];
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function elementos(): array
+    {
+        return [
+            'pilares' => [
+                ['titulo' => 'Formación en diferentes áreas', 'datos' => ['icono' => 'squares-2x2']],
+                ['titulo' => 'Sólida base ética', 'datos' => ['icono' => 'shield-check']],
+                ['titulo' => 'Capaces de actuar en el mundo laboral', 'datos' => ['icono' => 'briefcase']],
+                ['titulo' => 'Compromiso con el desarrollo del país', 'datos' => ['icono' => 'flag']],
+            ],
+
+            'propuesta_valor' => array_map(
+                fn (array $b) => ['titulo' => $b['titulo'], 'cuerpo' => $b['descripcion'], 'datos' => ['icono' => $b['icono']]],
+                config('institucion.propuesta_valor'),
+            ),
+
+            'valores' => array_map(
+                fn (array $v) => ['titulo' => $v['nombre'], 'cuerpo' => $v['descripcion'], 'datos' => ['icono' => $v['icono']]],
+                config('institucion.valores'),
+            ),
+
+            'servicios' => array_map(
+                fn (array $s) => ['titulo' => $s['nombre'], 'cuerpo' => $s['descripcion'], 'datos' => ['icono' => $s['icono']]],
+                config('institucion.servicios'),
+            ),
+
+            'cursos' => array_map(
+                fn (array $c) => [
+                    'titulo' => $c['nombre'],
+                    'subtitulo' => $c['subtitulo'] ?? null,
+                    'cuerpo' => $c['descripcion'],
+                    'datos' => [
+                        'slug' => $c['slug'],
+                        'categoria' => $c['categoria'],
+                        'icono' => $c['icono'],
+                        'modalidad' => $c['modalidad'],
+                        'duracion' => $c['duracion'],
+                        'precio' => $c['precio'],
+                        'certificacion' => $c['certificacion'],
+                        'docente' => $c['docente'],
+                        'horario' => $c['horario'],
+                    ],
+                ],
+                config('institucion.cursos'),
+            ),
+
+            // El blog queda vacío: no existen publicaciones reales todavía
+            // (ver config/institucion.php, mismo criterio de hoy).
+            'blog' => [],
+        ];
+    }
+}
