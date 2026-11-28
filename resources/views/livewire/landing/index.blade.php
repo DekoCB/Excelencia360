@@ -3,13 +3,25 @@
 use App\Modules\Landing\Services\LandingContenidoService;
 use App\Modules\Landing\Services\SolicitudContactoService;
 use App\Shared\Support\Institucion;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacitación')] class extends Component
 {
+    use WithFileUploads;
+
+    public bool $modoEdicion = false;
+
+    public ?string $editandoClave = null;
+
+    public string $valorEdicion = '';
+
+    public $imagenEdicion = null;
+
     public string $nombre = '';
 
     public string $email = '';
@@ -33,6 +45,46 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
         if (in_array($asunto, Institucion::asuntosContacto(), true)) {
             $this->asunto = $asunto;
         }
+    }
+
+    public function activarModoEdicion(): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        $this->modoEdicion = true;
+    }
+
+    public function desactivarModoEdicion(): void
+    {
+        $this->modoEdicion = false;
+    }
+
+    public function editarTexto(string $clave, LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        $this->editandoClave = $clave;
+        $this->valorEdicion = $contenido->texto($clave);
+        $this->imagenEdicion = null;
+    }
+
+    public function guardarTexto(LandingContenidoService $contenido): void
+    {
+        Gate::authorize('landing.gestionar');
+
+        if ($this->editandoClave === null) {
+            return;
+        }
+
+        $this->validate([
+            'valorEdicion' => 'required|string|max:2000',
+            'imagenEdicion' => 'nullable|image|max:4096',
+        ]);
+
+        $contenido->guardarTexto($this->editandoClave, $this->valorEdicion, $this->imagenEdicion);
+
+        $this->editandoClave = null;
+        $this->dispatch('close-modal', 'editar-texto-landing');
     }
 
     public function enviarMensaje(SolicitudContactoService $service): void
@@ -129,4 +181,46 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
     </main>
 
     <x-landing.footer />
+
+    @can('landing.gestionar')
+        <div class="fixed bottom-6 right-6 z-40">
+            @if ($modoEdicion)
+                <button type="button" wire:click="desactivarModoEdicion" class="inline-flex items-center gap-2 rounded-full bg-e360-heading px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-e360-heading/90">
+                    <x-heroicon-o-check class="h-4 w-4" aria-hidden="true" />
+                    Salir del modo edición
+                </button>
+            @else
+                <button type="button" wire:click="activarModoEdicion" class="inline-flex items-center gap-2 rounded-full bg-e360-primary-deep px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-e360-primary-deeper">
+                    <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />
+                    Editar página
+                </button>
+            @endif
+        </div>
+
+        <x-modal name="editar-texto-landing" max-width="md">
+            <form wire:submit="guardarTexto" class="space-y-4 p-6">
+                <h2 class="font-brand text-lg font-bold text-e360-heading">Editar texto</h2>
+
+                <div>
+                    <x-input-label for="valorEdicion" value="Contenido" />
+                    <textarea wire:model="valorEdicion" id="valorEdicion" rows="4" class="mt-1 block w-full rounded-md border-e360-border text-sm text-e360-heading focus:border-e360-primary focus:ring-e360-primary"></textarea>
+                    <x-input-error :messages="$errors->get('valorEdicion')" class="mt-1" />
+                </div>
+
+                <div>
+                    <x-input-label for="imagenEdicion" value="Imagen (opcional, solo si este texto va con una imagen propia)" />
+                    <input wire:model="imagenEdicion" id="imagenEdicion" type="file" accept="image/*" class="mt-1 block w-full text-sm">
+                    <x-input-error :messages="$errors->get('imagenEdicion')" class="mt-1" />
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <x-secondary-button type="button" x-on:click="$dispatch('close'); $wire.editandoClave = null">Cancelar</x-secondary-button>
+                    <x-primary-button type="submit" wire:loading.attr="disabled" wire:target="guardarTexto">
+                        <span wire:loading.remove wire:target="guardarTexto">Guardar</span>
+                        <span wire:loading wire:target="guardarTexto">Guardando…</span>
+                    </x-primary-button>
+                </div>
+            </form>
+        </x-modal>
+    @endcan
 </div>

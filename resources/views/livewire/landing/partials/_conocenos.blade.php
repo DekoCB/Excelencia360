@@ -32,7 +32,7 @@
             </ul>
 
             <div class="mt-8">
-                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>
+                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta" :modo-edicion="$modoEdicion">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>
             </div>
         </div>
 

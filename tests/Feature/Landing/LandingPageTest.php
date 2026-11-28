@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Landing;
 
+use App\Models\User;
+use App\Modules\Identidad\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Landing\Database\Seeders\LandingContenidoSeeder;
 use App\Modules\Landing\Models\LandingElemento;
+use App\Shared\Enums\RolEnum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Volt\Volt;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -15,6 +19,7 @@ class LandingPageTest extends TestCase
     {
         parent::setUp();
 
+        $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(LandingContenidoSeeder::class);
     }
 
@@ -129,5 +134,47 @@ class LandingPageTest extends TestCase
     public function test_dashboard_sigue_exigiendo_autenticacion(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_un_visitante_anonimo_no_ve_el_boton_de_editar_pagina(): void
+    {
+        $this->get('/')->assertDontSee('Editar página');
+    }
+
+    public function test_un_docente_no_ve_el_boton_de_editar_pagina_ni_puede_activar_el_modo_edicion(): void
+    {
+        $docente = User::factory()->create();
+        $docente->assignRole(RolEnum::DOCENTE->value);
+
+        $this->actingAs($docente)->get('/')->assertDontSee('Editar página');
+
+        $testable = Volt::actingAs($docente)->test('landing.index');
+        rescue(fn () => $testable->call('activarModoEdicion'), report: false);
+
+        $testable->assertSet('modoEdicion', false);
+    }
+
+    public function test_direccion_puede_activar_el_modo_edicion_y_cambiar_un_texto(): void
+    {
+        $direccion = User::factory()->create();
+        $direccion->assignRole(RolEnum::DIRECCION->value);
+
+        $this->actingAs($direccion)->get('/')->assertSee('Editar página');
+
+        Volt::actingAs($direccion)->test('landing.index')
+            ->call('activarModoEdicion')
+            ->assertSet('modoEdicion', true)
+            ->call('editarTexto', 'hero.titulo')
+            ->assertSet('valorEdicion', 'Educación que impulsa tu futuro')
+            ->set('valorEdicion', 'Nuevo título de prueba')
+            ->call('guardarTexto')
+            ->assertSet('editandoClave', null);
+
+        $this->assertDatabaseHas('landing_contenidos', [
+            'clave' => 'hero.titulo',
+            'valor' => 'Nuevo título de prueba',
+        ]);
+
+        $this->get('/')->assertSee('Nuevo título de prueba');
     }
 }
