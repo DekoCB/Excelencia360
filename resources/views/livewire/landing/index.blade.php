@@ -87,6 +87,11 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
             'institucion' => config('institucion'),
             'asuntos' => Institucion::asuntosContacto(),
             'contenido' => $contenido,
+            'pasos' => [
+                ['titulo' => $contenido->texto('como_funciona.paso1_titulo', 'Explora un curso'), 'texto' => $contenido->texto('como_funciona.paso1_texto', 'Revisa nuestro catálogo y elige el curso que se ajuste a lo que buscas.')],
+                ['titulo' => $contenido->texto('como_funciona.paso2_titulo', 'Inscríbete'), 'texto' => $contenido->texto('como_funciona.paso2_texto', 'Escríbenos por el formulario de contacto y te guiamos en tu matrícula.')],
+                ['titulo' => $contenido->texto('como_funciona.paso3_titulo', 'Obtén tu certificación'), 'texto' => $contenido->texto('como_funciona.paso3_texto', 'Aprende a tu ritmo en la modalidad virtual y certifícate al finalizar.')],
+            ],
             'pilares' => $contenido->coleccion('pilares')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
             'propuestaValor' => $contenido->coleccion('propuesta_valor')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
             'valores' => $contenido->coleccion('valores')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
@@ -118,6 +123,7 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
 
     <main id="contenido">
         @include('livewire.landing.partials._hero')
+        @include('livewire.landing.partials._como-funciona')
         @include('livewire.landing.partials._propuesta-valor')
         @include('livewire.landing.partials._conocenos')
         @include('livewire.landing.partials._mision-vision')

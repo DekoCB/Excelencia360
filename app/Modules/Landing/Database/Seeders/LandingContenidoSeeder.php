@@ -21,12 +21,17 @@ class LandingContenidoSeeder extends Seeder
 {
     public function run(): void
     {
-        if (LandingContenido::query()->exists()) {
+        // No se chequea "¿hay alguna fila?" porque las migraciones de
+        // datos (ej. 2026_11_29_021856_add_como_funciona_...) insertan
+        // claves puntuales nuevas antes de que este seeder corra, y
+        // eso no debe impedir la siembra completa (sobre todo en
+        // tests, que arrancan con la tabla vacía salvo esas claves).
+        if (LandingContenido::query()->where('clave', 'hero.titulo')->exists()) {
             return;
         }
 
         foreach ($this->textos() as $clave => $valor) {
-            LandingContenido::query()->create(['clave' => $clave, 'valor' => $valor]);
+            LandingContenido::query()->firstOrCreate(['clave' => $clave], ['valor' => $valor]);
         }
 
         foreach ($this->elementos() as $coleccion => $items) {
@@ -52,6 +57,16 @@ class LandingContenidoSeeder extends Seeder
             'hero.cta_primario' => 'Explorar cursos',
             'hero.cta_secundario' => 'Conócenos',
             'hero.pie' => 'Institución de formación y capacitación',
+
+            'como_funciona.eyebrow' => 'Cómo funciona',
+            'como_funciona.titulo' => 'Tu camino hacia la certificación',
+            'como_funciona.subtitulo' => 'Tres pasos simples para empezar a aprender con nosotros.',
+            'como_funciona.paso1_titulo' => 'Explora un curso',
+            'como_funciona.paso1_texto' => 'Revisa nuestro catálogo y elige el curso que se ajuste a lo que buscas.',
+            'como_funciona.paso2_titulo' => 'Inscríbete',
+            'como_funciona.paso2_texto' => 'Escríbenos por el formulario de contacto y te guiamos en tu matrícula.',
+            'como_funciona.paso3_titulo' => 'Obtén tu certificación',
+            'como_funciona.paso3_texto' => 'Aprende a tu ritmo en la modalidad virtual y certifícate al finalizar.',
 
             'propuesta_valor.eyebrow' => 'Propuesta de valor',
             'propuesta_valor.subtitulo' => 'Cuatro principios que sostienen cada uno de nuestros cursos y servicios.',

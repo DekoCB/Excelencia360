@@ -26,6 +26,7 @@ class LandingPageTest extends TestCase
             ->assertSee('Educación que')
             ->assertSee('Explorar cursos')
             ->assertSee('GRUPO EXCELENCIA 360')
+            ->assertSee('Tu camino hacia la certificación')
             ->assertSee('Nuestros valores')
             ->assertSee('Nuestros cursos')
             ->assertSee('Nuestros servicios')
