@@ -550,15 +550,24 @@
 }
 
 /*
- * Anillo orbital del hero: los íconos giran despacio alrededor del
- * centro (orbita-360) y cada ícono gira al revés a la misma velocidad
- * (orbita-360-contraria) para que el dibujo quede siempre derecho.
+ * Anillo orbital del hero: el aro (.orbita-360) gira despacio y cada
+ * tarjeta de ícono lleva su propio envoltorio (.orbita-360-contraria)
+ * que gira a la misma velocidad en sentido contrario, para que el
+ * dibujo de adentro quede siempre derecho mientras orbita. Van en
+ * elementos separados (no el mismo nodo que se posiciona con
+ * transform estático) para que la animación no choque con la
+ * posición fija de cada tarjeta sobre el círculo.
  */
 .orbita-360 {
     animation: orbita-360-giro 40s linear infinite;
 }
 
-.orbita-360 > * {
+.orbita-360-contraria {
+    /* --angulo-inicial: el ángulo estático que ya le dio su "slot" al
+       posicionarla en el círculo (ver hero-illustration.blade.php) --
+       hay que arrancar cancelándolo para que la tarjeta nazca derecha,
+       y seguir restando desde ahí al mismo ritmo que gira el aro. */
+    transform: rotate(var(--angulo-inicial, 0deg));
     animation: orbita-360-giro-contrario 40s linear infinite;
 }
 
@@ -569,8 +578,12 @@
 }
 
 @keyframes orbita-360-giro-contrario {
+    from {
+        transform: rotate(var(--angulo-inicial, 0deg));
+    }
+
     to {
-        transform: rotate(-360deg);
+        transform: rotate(calc(var(--angulo-inicial, 0deg) - 360deg));
     }
 }
 
@@ -598,7 +611,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .orbita-360,
-    .orbita-360 > * {
+    .orbita-360-contraria {
         animation: none;
     }
 

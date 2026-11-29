@@ -1,4 +1,7 @@
-<section id="inicio" class="relative overflow-hidden bg-white">
+<section id="inicio" class="relative isolate overflow-hidden bg-white">
+    <x-landing.fondo-decorativo tono="primary" posicion="derecha" />
+    <x-landing.fondo-decorativo tono="secondary" posicion="izquierda" />
+
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
         <div x-data x-reveal class="lg:col-span-6">
             <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-e360-primary-deep">
@@ -6,7 +9,7 @@
                 <x-landing.editable-texto clave="hero.badge">Formación y capacitación · Modalidad virtual</x-landing.editable-texto>
             </p>
 
-            <h1 class="mt-5 font-brand text-4xl font-extrabold leading-[1.1] tracking-tight text-e360-heading sm:text-5xl lg:text-[3.4rem] xl:text-6xl">
+            <h1 class="mt-5 font-brand text-5xl font-extrabold leading-[1.05] tracking-tight text-e360-heading sm:text-6xl lg:text-[4rem] xl:text-7xl">
                 <x-landing.editable-texto clave="hero.titulo">Educación que impulsa tu futuro</x-landing.editable-texto>
             </h1>
 

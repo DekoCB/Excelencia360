@@ -1,13 +1,13 @@
 {{--
     Ilustración del hero: el arco de 360° (turquesa → azul) que se dibuja al
-    cargar y termina en el punto naranja, con tres piezas de interfaz del
-    aula virtual encima: la tarjeta de un curso real y dos chips con las
-    ideas centrales de la propuesta (accesible desde cualquier lugar,
-    formación por competencias). Es composición HTML/SVG, sin imágenes:
-    cuando existan fotos institucionales se reemplaza la tarjeta central.
+    cargar y termina en el punto naranja, con un anillo que orbita despacio
+    alrededor del emblema de la marca -- una tarjeta por cada idea de
+    "Propuesta de valor" (dato real de config/institucion.php, no inventado).
+    Composición HTML/SVG, sin imágenes ni librerías de animación.
 --}}
 @php
-    $cursoDestacado = \App\Shared\Support\Institucion::cursos()[0] ?? null;
+    $ideas = array_slice(config('institucion.propuesta_valor'), 0, 4);
+    $angulos = [0, 90, 180, 270];
 @endphp
 
 <div {{ $attributes->class(['relative mx-auto aspect-square w-full max-w-[440px] select-none lg:max-w-[520px]']) }} aria-hidden="true">
@@ -29,48 +29,32 @@
         <circle cx="440.8" cy="108.3" r="15" stroke="rgb(var(--e360-accent) / 0.25)" stroke-width="2" class="arco-360-punto" />
     </svg>
 
-    {{-- Tarjeta central: un curso real del catálogo. --}}
-    <div class="absolute left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-e360-border bg-white shadow-[0_24px_60px_-24px_rgb(var(--e360-heading)/0.35)]">
-        <div class="relative flex aspect-[16/8] items-center justify-center bg-e360-secondary-tint">
-            <x-landing.marca-360 :dot="false" class="absolute -right-6 -top-8 h-32 w-32 text-e360-secondary/20" />
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-e360-secondary-dark shadow-sm">
-                <x-dynamic-component :component="'heroicon-o-'.($cursoDestacado['icono'] ?? 'academic-cap')" class="h-6 w-6" />
-            </div>
-            <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-e360-primary-deep">
-                {{ $cursoDestacado['categoria'] ?? 'Curso' }}
-            </span>
-        </div>
-        <div class="p-4">
-            <p class="font-brand text-sm font-bold leading-snug text-e360-heading sm:text-[15px]">{{ $cursoDestacado['nombre'] ?? 'Curso' }}</p>
-            <div class="mt-3 flex items-center justify-between gap-2">
-                <p class="flex items-center gap-1.5 text-[11px] font-medium text-e360-muted">
-                    <x-heroicon-o-computer-desktop class="h-4 w-4 text-e360-primary-dark" />
-                    Modalidad virtual
-                </p>
-                <span class="rounded-md bg-e360-primary-deep px-2.5 py-1 text-[11px] font-semibold text-white">Ver curso</span>
-            </div>
-        </div>
+    {{-- Emblema central, fijo. --}}
+    <div class="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-e360-border bg-white shadow-[0_24px_60px_-24px_rgb(var(--e360-heading)/0.35)] sm:h-32 sm:w-32">
+        <x-landing.marca-360 :dot="false" class="h-14 w-14 text-e360-primary-deep sm:h-16 sm:w-16" />
     </div>
 
-    {{-- Chip: acceso desde cualquier lugar. --}}
-    <div class="absolute left-[2%] top-[14%] flex items-center gap-3 rounded-xl border border-e360-border bg-white px-3.5 py-2.5 shadow-lg shadow-e360-heading/10 sm:left-[4%]">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-e360-primary-tint text-e360-primary-deep">
-            <x-heroicon-o-globe-alt class="h-5 w-5" />
-        </span>
-        <span class="leading-tight">
-            <span class="block text-xs font-bold text-e360-heading">Aula virtual</span>
-            <span class="block text-[11px] text-e360-muted">Desde cualquier lugar</span>
-        </span>
-    </div>
-
-    {{-- Chip: formación por competencias. --}}
-    <div class="absolute bottom-[5%] right-[2%] flex items-center gap-3 sm:bottom-[12%] rounded-xl border border-e360-border bg-white px-3.5 py-2.5 shadow-lg shadow-e360-heading/10 sm:right-[4%]">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-e360-accent-tint text-e360-accent-deep">
-            <x-heroicon-o-check-badge class="h-5 w-5" />
-        </span>
-        <span class="leading-tight">
-            <span class="block text-xs font-bold text-e360-heading">Por competencias</span>
-            <span class="block text-[11px] text-e360-muted">Orientado al mundo laboral</span>
-        </span>
+    {{-- Anillo orbital: 4 tarjetas con las ideas de la propuesta de valor.
+         El centrado (estático) y el giro (animado) van en nodos
+         distintos -- combinarlos en el mismo elemento hace que el
+         navegador interpole mal la traslación durante la animación. --}}
+    <div class="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2">
+        <div class="orbita-360 relative h-full w-full">
+            @foreach ($ideas as $indice => $idea)
+                <div
+                    class="absolute left-1/2 top-1/2 h-0 w-0"
+                    style="transform: rotate({{ $angulos[$indice] }}deg) translateY(-170px);"
+                >
+                    <div class="orbita-360-contraria" style="--angulo-inicial: -{{ $angulos[$indice] }}deg">
+                        <div class="flex w-[9.5rem] -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-xl border border-e360-border bg-white px-3 py-2.5 shadow-lg shadow-e360-heading/10">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-e360-primary-tint text-e360-primary-deep">
+                                <x-dynamic-component :component="'heroicon-o-'.$idea['icono']" class="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <span class="text-xs font-bold leading-snug text-e360-heading">{{ $idea['titulo'] }}</span>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
 </div>
