@@ -1,4 +1,6 @@
-<section id="blog" class="bg-white py-20 sm:py-24 lg:py-28" aria-labelledby="blog-titulo">
+<section id="blog" class="relative isolate overflow-hidden bg-white py-20 sm:py-24 lg:py-28" aria-labelledby="blog-titulo">
+    <x-landing.fondo-decorativo tono="secondary" posicion="derecha" />
+
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-landing.section-title :eyebrow="$contenido->texto('blog.eyebrow', 'Blog')" :subtitle="$contenido->texto('blog.subtitulo', 'Artículos y novedades sobre formación, capacitación y aprendizaje virtual.')">
             <span id="blog-titulo"><x-landing.editable-texto clave="blog.titulo">Blog</x-landing.editable-texto></span>

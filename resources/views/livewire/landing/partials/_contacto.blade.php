@@ -10,7 +10,9 @@
     ], fn (array $dato) => filled($dato['valor']));
 @endphp
 
-<section id="contacto" class="bg-e360-surface py-20 sm:py-24 lg:py-28" aria-labelledby="contacto-titulo">
+<section id="contacto" class="relative isolate overflow-hidden bg-e360-surface py-20 sm:py-24 lg:py-28" aria-labelledby="contacto-titulo">
+    <x-landing.fondo-decorativo tono="primary" posicion="arriba" />
+
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-landing.section-title :eyebrow="$contenido->texto('contacto.eyebrow', 'Contacto')" :subtitle="$contenido->texto('contacto.subtitulo', '¿Tienes dudas sobre un curso o un servicio? Escríbenos y te respondemos.')">
             <span id="contacto-titulo"><x-landing.editable-texto clave="contacto.titulo">Contáctanos</x-landing.editable-texto></span>
