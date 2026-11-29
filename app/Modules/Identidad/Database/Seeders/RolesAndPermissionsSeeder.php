@@ -174,7 +174,6 @@ class RolesAndPermissionsSeeder extends Seeder
         'asistencia_general.ver', 'asistencia_general.registrar', 'asistencia_general.registrar_propio',
         'biblioteca.ver', 'biblioteca.gestionar', 'biblioteca.ver_propio',
         'egresados.ver',
-        'landing.gestionar',
     ];
 
     public function run(): void
