@@ -548,3 +548,61 @@
 .linea-marca {
     background-image: linear-gradient(90deg, rgb(var(--e360-primary)), rgb(var(--e360-secondary)));
 }
+
+/*
+ * Anillo orbital del hero: los íconos giran despacio alrededor del
+ * centro (orbita-360) y cada ícono gira al revés a la misma velocidad
+ * (orbita-360-contraria) para que el dibujo quede siempre derecho.
+ */
+.orbita-360 {
+    animation: orbita-360-giro 40s linear infinite;
+}
+
+.orbita-360 > * {
+    animation: orbita-360-giro-contrario 40s linear infinite;
+}
+
+@keyframes orbita-360-giro {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes orbita-360-giro-contrario {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+/*
+ * Barrido de brillo en los CTA sólidos (primary/accent): una franja
+ * clara que cruza el botón una vez al pasar el cursor.
+ */
+.cta-brillo {
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-brillo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.35) 50%, transparent 60%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease-out;
+}
+
+.cta-brillo:hover::after {
+    transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orbita-360,
+    .orbita-360 > * {
+        animation: none;
+    }
+
+    .cta-brillo::after {
+        display: none;
+    }
+}

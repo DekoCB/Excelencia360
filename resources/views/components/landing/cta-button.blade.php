@@ -17,9 +17,9 @@
 --}}
 @php
     $variantes = [
-        'primary' => 'bg-e360-primary-deep text-white shadow-sm shadow-e360-primary-deep/20 hover:bg-e360-primary-deeper',
+        'primary' => 'cta-brillo bg-e360-primary-deep text-white shadow-sm shadow-e360-primary-deep/20 hover:bg-e360-primary-deeper',
         'secondary' => 'border border-e360-secondary bg-white text-e360-secondary-dark hover:bg-e360-secondary-tint',
-        'accent' => 'bg-e360-accent-deep text-white shadow-sm shadow-e360-accent-deep/20 hover:bg-e360-accent-deeper',
+        'accent' => 'cta-brillo bg-e360-accent-deep text-white shadow-sm shadow-e360-accent-deep/20 hover:bg-e360-accent-deeper',
         'ghost' => 'text-e360-primary-deep hover:bg-e360-primary-tint/70 hover:text-e360-primary-deeper',
     ];
     $tamanos = [
