@@ -1,4 +1,6 @@
-<section class="border-t border-e360-border bg-white py-20 sm:py-24" aria-labelledby="propuesta-valor-titulo">
+<section class="relative isolate overflow-hidden border-t border-e360-border bg-white py-20 sm:py-24" aria-labelledby="propuesta-valor-titulo">
+    <x-landing.fondo-decorativo tono="primary" posicion="arriba" />
+
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-landing.section-title :eyebrow="$contenido->texto('propuesta_valor.eyebrow', 'Propuesta de valor')" :subtitle="$contenido->texto('propuesta_valor.subtitulo', 'Cuatro principios que sostienen cada uno de nuestros cursos y servicios.')">
             <span id="propuesta-valor-titulo"><x-landing.editable-texto clave="propuesta_valor.titulo">Lo que nos define</x-landing.editable-texto></span>

@@ -1,4 +1,6 @@
-<section id="mision-vision" class="bg-white py-20 sm:py-24 lg:py-28" aria-labelledby="mision-vision-titulo">
+<section id="mision-vision" class="relative isolate overflow-hidden bg-white py-20 sm:py-24 lg:py-28" aria-labelledby="mision-vision-titulo">
+    <x-landing.fondo-decorativo tono="accent" posicion="arriba" />
+
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-landing.section-title :eyebrow="$contenido->texto('mision_vision.eyebrow', 'Nuestro rumbo')" :subtitle="$contenido->texto('mision_vision.subtitulo', 'Hacia dónde vamos y cómo lo hacemos.')">
             <span id="mision-vision-titulo"><x-landing.editable-texto clave="mision_vision.titulo">Misión y visión</x-landing.editable-texto></span>

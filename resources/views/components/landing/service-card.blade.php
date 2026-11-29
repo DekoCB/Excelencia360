@@ -12,7 +12,7 @@
 @endphp
 
 <article {{ $attributes->class([
-    'group flex h-full flex-col rounded-2xl border p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-e360-heading/5 sm:p-7',
+    'group flex h-full flex-col rounded-2xl border p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-e360-primary-deep/10 sm:p-7',
     'border-e360-primary/30 bg-e360-primary-tint hover:border-e360-primary/60' => $featured,
     'border-e360-border bg-white hover:border-e360-primary/40' => ! $featured,
 ]) }}>

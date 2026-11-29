@@ -10,7 +10,7 @@
     $fecha = ! empty($entrada['fecha']) ? \Illuminate\Support\Carbon::parse($entrada['fecha']) : null;
 @endphp
 
-<article {{ $attributes->class(['group flex h-full flex-col overflow-hidden rounded-2xl border border-e360-border bg-white transition duration-300 hover:-translate-y-1 hover:border-e360-primary/40 hover:shadow-xl hover:shadow-e360-heading/5']) }}>
+<article {{ $attributes->class(['group flex h-full flex-col overflow-hidden rounded-2xl border border-e360-border bg-white transition duration-300 hover:-translate-y-1 hover:border-e360-primary/40 hover:shadow-xl hover:shadow-e360-secondary-dark/10']) }}>
     <div class="relative aspect-[16/9] overflow-hidden bg-e360-secondary-tint">
         @if (! empty($entrada['imagen']))
             <img src="{{ $entrada['imagen'] }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">

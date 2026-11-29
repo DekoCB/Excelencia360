@@ -1,15 +1,17 @@
 @php
     $ficha = [
-        ['etiqueta' => 'Razón social', 'valor' => $institucion['razon_social']],
-        ['etiqueta' => 'RUC', 'valor' => $institucion['ruc']],
-        ['etiqueta' => 'Inicio de actividades', 'valor' => $institucion['inicio_actividades']],
-        ['etiqueta' => 'Actividad', 'valor' => $institucion['actividad']],
-        ['etiqueta' => 'Sede', 'valor' => $institucion['direccion'].', '.$institucion['ciudad'].', '.$institucion['pais']],
-        ['etiqueta' => 'Gerente General', 'valor' => $institucion['gerente_general']],
+        ['icono' => 'building-office-2', 'etiqueta' => 'Razón social', 'valor' => $institucion['razon_social']],
+        ['icono' => 'identification', 'etiqueta' => 'RUC', 'valor' => $institucion['ruc']],
+        ['icono' => 'calendar-days', 'etiqueta' => 'Inicio de actividades', 'valor' => $institucion['inicio_actividades']],
+        ['icono' => 'briefcase', 'etiqueta' => 'Actividad', 'valor' => $institucion['actividad']],
+        ['icono' => 'map-pin', 'etiqueta' => 'Sede', 'valor' => $institucion['direccion'].', '.$institucion['ciudad'].', '.$institucion['pais']],
+        ['icono' => 'user-circle', 'etiqueta' => 'Gerente General', 'valor' => $institucion['gerente_general']],
     ];
 @endphp
 
-<section id="conocenos" class="bg-e360-surface py-20 sm:py-24 lg:py-28" aria-labelledby="conocenos-titulo">
+<section id="conocenos" class="relative isolate overflow-hidden bg-e360-surface py-20 sm:py-24 lg:py-28" aria-labelledby="conocenos-titulo">
+    <x-landing.fondo-decorativo tono="primary" posicion="izquierda" />
+
     <div class="mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div x-data x-reveal class="lg:col-span-7">
             <x-landing.section-title :eyebrow="$contenido->texto('conocenos.eyebrow', 'Conócenos')" align="left" :compact="true">
@@ -22,7 +24,7 @@
 
             <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach ($pilares as $pilar)
-                    <li class="flex items-center gap-3 rounded-xl border border-e360-border bg-white px-4 py-3 text-sm font-medium text-e360-heading">
+                    <li class="flex items-center gap-3 rounded-xl border border-e360-border bg-white px-4 py-3 text-sm font-medium text-e360-heading transition hover:border-e360-primary/40 hover:shadow-md hover:shadow-e360-primary-deep/5">
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-e360-primary-tint text-e360-primary-deep">
                             <x-dynamic-component :component="'heroicon-o-'.$pilar['icono']" class="h-[18px] w-[18px]" aria-hidden="true" />
                         </span>
@@ -42,11 +44,16 @@
                     <x-heroicon-o-building-office-2 class="h-4 w-4" aria-hidden="true" />
                     Ficha institucional
                 </p>
-                <dl class="mt-4 divide-y divide-e360-border">
+                <dl class="mt-5 space-y-4">
                     @foreach ($ficha as $dato)
-                        <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-5 sm:gap-4">
-                            <dt class="text-xs font-semibold uppercase tracking-wide text-e360-muted sm:col-span-2 sm:pt-0.5">{{ $dato['etiqueta'] }}</dt>
-                            <dd class="text-sm font-medium text-e360-heading sm:col-span-3">{{ $dato['valor'] }}</dd>
+                        <div class="flex items-start gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-e360-secondary-tint text-e360-secondary-dark">
+                                <x-dynamic-component :component="'heroicon-o-'.$dato['icono']" class="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <div>
+                                <dt class="text-xs font-semibold uppercase tracking-wide text-e360-muted">{{ $dato['etiqueta'] }}</dt>
+                                <dd class="mt-0.5 text-sm font-medium text-e360-heading">{{ $dato['valor'] }}</dd>
+                            </div>
                         </div>
                     @endforeach
                 </dl>
