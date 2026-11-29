@@ -3,14 +3,14 @@
 
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-landing.section-title :eyebrow="$contenido->texto('como_funciona.eyebrow', 'Cómo funciona')" :subtitle="$contenido->texto('como_funciona.subtitulo', 'Tres pasos simples para empezar a aprender con nosotros.')">
-            <span id="como-funciona-titulo"><x-landing.editable-texto clave="como_funciona.titulo">Tu camino hacia la certificación</x-landing.editable-texto></span>
+            <span id="como-funciona-titulo"><x-landing.editable-texto clave="como_funciona.titulo" :modo-edicion="$modoEdicion">Tu camino hacia la certificación</x-landing.editable-texto></span>
         </x-landing.section-title>
 
         <div class="relative mx-auto mt-4 grid max-w-5xl grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div class="pointer-events-none absolute inset-x-0 top-8 hidden h-px bg-e360-border sm:block" aria-hidden="true"></div>
 
             @foreach ($pasos as $indice => $paso)
-                <div x-data x-reveal.{{ $indice * 100 }} class="relative flex flex-col items-center text-center sm:items-start sm:text-left">
+                <div wire:key="paso-{{ $indice }}" wire:ignore.self x-data x-reveal.{{ $indice * 100 }} class="relative flex flex-col items-center text-center sm:items-start sm:text-left">
                     <span class="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-e360-surface bg-e360-primary-deep font-brand text-xl font-extrabold text-white shadow-lg shadow-e360-primary-deep/20">
                         {{ $indice + 1 }}
                     </span>

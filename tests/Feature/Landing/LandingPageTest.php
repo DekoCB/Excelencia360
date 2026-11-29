@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Landing;
 
+use App\Models\User;
+use App\Modules\Identidad\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Landing\Database\Seeders\LandingContenidoSeeder;
 use App\Modules\Landing\Models\LandingElemento;
+use App\Shared\Enums\RolEnum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Volt\Volt;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -15,6 +19,7 @@ class LandingPageTest extends TestCase
     {
         parent::setUp();
 
+        $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(LandingContenidoSeeder::class);
     }
 
@@ -130,5 +135,116 @@ class LandingPageTest extends TestCase
     public function test_dashboard_sigue_exigiendo_autenticacion(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_un_visitante_anonimo_no_ve_el_boton_de_editar_pagina(): void
+    {
+        $this->get('/')->assertDontSee('Editar página');
+    }
+
+    public function test_un_docente_no_ve_el_boton_de_editar_pagina_ni_puede_activar_el_modo_edicion(): void
+    {
+        $docente = User::factory()->create();
+        $docente->assignRole(RolEnum::DOCENTE->value);
+
+        $this->actingAs($docente)->get('/')->assertDontSee('Editar página');
+
+        $testable = Volt::actingAs($docente)->test('landing.index');
+        rescue(fn () => $testable->call('activarModoEdicion'), report: false);
+
+        $testable->assertSet('modoEdicion', false);
+    }
+
+    public function test_direccion_puede_activar_el_modo_edicion_y_cambiar_un_texto(): void
+    {
+        $direccion = User::factory()->create();
+        $direccion->assignRole(RolEnum::DIRECCION->value);
+
+        $this->actingAs($direccion)->get('/')->assertSee('Editar página');
+
+        Volt::actingAs($direccion)->test('landing.index')
+            ->call('activarModoEdicion')
+            ->assertSet('modoEdicion', true)
+            ->call('editarTexto', 'hero.titulo')
+            ->assertSet('valorEdicion', 'Educación que impulsa tu futuro')
+            ->set('valorEdicion', 'Nuevo título de prueba')
+            ->call('guardarTexto')
+            ->assertSet('editandoClave', null);
+
+        $this->assertDatabaseHas('landing_contenidos', [
+            'clave' => 'hero.titulo',
+            'valor' => 'Nuevo título de prueba',
+        ]);
+
+        $this->get('/')->assertSee('Nuevo título de prueba');
+    }
+
+    /**
+     * Regresión del bug reportado: al activar el modo edición, varias
+     * secciones quedaban en blanco. La causa real era que el morph de
+     * Livewire reseteaba las clases que la directiva x-reveal le había
+     * quitado a cada sección (opacity-0/translate-y-4) en cuanto
+     * cualquier parte de la página cambiaba -- se corrigió agregando
+     * wire:ignore.self a esos envoltorios, para que Livewire deje de
+     * tocar los atributos propios del nodo (sus hijos sí se siguen
+     * actualizando con normalidad). Esta prueba confirma que el marcado
+     * sigue llevando esa protección.
+     */
+    public function test_las_secciones_con_x_reveal_llevan_wire_ignore_self_para_no_quedar_en_blanco_al_editar(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/wire:ignore\.self\s+x-data\s+x-reveal/', $html);
+    }
+
+    public function test_direccion_puede_agregar_editar_reordenar_y_eliminar_un_curso(): void
+    {
+        $direccion = User::factory()->create();
+        $direccion->assignRole(RolEnum::DIRECCION->value);
+
+        $testable = Volt::actingAs($direccion)->test('landing.index')
+            ->call('editarElemento', 'cursos', null)
+            ->set('elementoTitulo', 'Curso de prueba')
+            ->set('elementoCuerpo', 'Descripción del curso de prueba')
+            ->set('elementoDatos.slug', 'curso-de-prueba')
+            ->set('elementoDatos.categoria', 'Pruebas')
+            ->call('guardarElemento');
+
+        $this->assertDatabaseHas('landing_elementos', [
+            'coleccion' => 'cursos',
+            'titulo' => 'Curso de prueba',
+        ]);
+
+        $nuevo = LandingElemento::query()->where('titulo', 'Curso de prueba')->first();
+
+        $testable->call('editarElemento', 'cursos', $nuevo->id)
+            ->assertSet('elementoTitulo', 'Curso de prueba')
+            ->set('elementoTitulo', 'Curso de prueba editado')
+            ->call('guardarElemento');
+
+        $this->assertDatabaseHas('landing_elementos', [
+            'id' => $nuevo->id,
+            'titulo' => 'Curso de prueba editado',
+        ]);
+
+        $ordenAntesDeMover = LandingElemento::query()->find($nuevo->id)->orden;
+        $testable->call('moverElemento', $nuevo->id, 'arriba');
+        $this->assertLessThan($ordenAntesDeMover, LandingElemento::query()->find($nuevo->id)->orden);
+
+        $testable->call('eliminarElemento', $nuevo->id);
+        $this->assertDatabaseMissing('landing_elementos', ['id' => $nuevo->id]);
+    }
+
+    public function test_un_docente_no_puede_agregar_un_curso(): void
+    {
+        $docente = User::factory()->create();
+        $docente->assignRole(RolEnum::DOCENTE->value);
+
+        rescue(fn () => Volt::actingAs($docente)->test('landing.index')
+            ->call('editarElemento', 'cursos', null)
+            ->set('elementoTitulo', 'Curso intruso')
+            ->call('guardarElemento'), report: false);
+
+        $this->assertDatabaseMissing('landing_elementos', ['titulo' => 'Curso intruso']);
     }
 }

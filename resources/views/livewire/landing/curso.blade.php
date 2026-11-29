@@ -69,7 +69,7 @@ new #[Layout('layouts.landing')] class extends Component
                 </nav>
 
                 <div class="mt-8 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
-                    <div x-data x-reveal class="lg:col-span-7">
+                    <div wire:ignore.self x-data x-reveal class="lg:col-span-7">
                         <span class="inline-flex items-center gap-2 rounded-full bg-e360-primary-tint px-3 py-1 text-xs font-bold text-e360-primary-deep">
                             <x-landing.marca-360 class="h-3.5 w-3.5" />
                             {{ $curso['categoria'] }}
@@ -92,7 +92,7 @@ new #[Layout('layouts.landing')] class extends Component
                         </div>
                     </div>
 
-                    <aside x-data x-reveal.150 class="lg:col-span-5">
+                    <aside wire:ignore.self x-data x-reveal.150 class="lg:col-span-5">
                         <div class="overflow-hidden rounded-2xl border border-e360-border bg-white shadow-sm shadow-e360-heading/5">
                             <div class="relative flex aspect-[16/9] items-center justify-center bg-e360-primary-tint">
                                 @if (! empty($curso['imagen']))
@@ -135,7 +135,7 @@ new #[Layout('layouts.landing')] class extends Component
                     </x-landing.section-title>
                     <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                         @foreach ($otrosCursos as $indice => $otro)
-                            <div x-data x-reveal.{{ $indice * 80 }} class="h-full">
+                            <div wire:ignore.self x-data x-reveal.{{ $indice * 80 }} class="h-full">
                                 <x-landing.course-card :curso="$otro" />
                             </div>
                         @endforeach

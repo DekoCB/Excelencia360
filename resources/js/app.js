@@ -308,6 +308,17 @@ document.addEventListener('alpine:init', () => {
             return;
         }
 
+        // Livewire puede volver a montar este nodo en un re-render (ej. al
+        // activar el modo edición de la landing, que toca condicionales en
+        // toda la página). Si el elemento ya está a la vista en ese momento,
+        // no hay que ocultarlo de nuevo -- solo se anima la primera vez que
+        // aparece, antes de haber sido visto.
+        const posicion = el.getBoundingClientRect();
+        const yaEnPantalla = posicion.top < window.innerHeight && posicion.bottom > 0;
+        if (yaEnPantalla) {
+            return;
+        }
+
         // x-reveal.150 retrasa 150ms el inicio de la transición, para poder
         // escalonar la entrada de varios elementos hermanos (p. ej. el hero).
         const retraso = Number(modifiers[0]);

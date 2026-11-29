@@ -13,7 +13,7 @@
     <x-landing.fondo-decorativo tono="primary" posicion="izquierda" />
 
     <div class="mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-        <div x-data x-reveal class="lg:col-span-7">
+        <div wire:ignore.self x-data x-reveal class="lg:col-span-7">
             <x-landing.section-title :eyebrow="$contenido->texto('conocenos.eyebrow', 'Conócenos')" align="left" :compact="true">
                 <span id="conocenos-titulo">{{ mb_strtoupper($institucion['nombre']) }}</span>
             </x-landing.section-title>
@@ -34,11 +34,11 @@
             </ul>
 
             <div class="mt-8">
-                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>
+                <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta" :modo-edicion="$modoEdicion">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>
             </div>
         </div>
 
-        <aside x-data x-reveal.150 class="lg:col-span-5">
+        <aside wire:ignore.self x-data x-reveal.150 class="lg:col-span-5">
             <div class="rounded-2xl border border-e360-border bg-white p-6 shadow-sm shadow-e360-heading/5 sm:p-8">
                 <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-e360-secondary-dark">
                     <x-heroicon-o-building-office-2 class="h-4 w-4" aria-hidden="true" />
