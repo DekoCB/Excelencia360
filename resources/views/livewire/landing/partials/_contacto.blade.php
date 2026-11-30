@@ -1,12 +1,12 @@
 @php
     $datosContacto = array_filter([
-        ['icono' => 'building-office-2', 'etiqueta' => 'Institución', 'valor' => mb_strtoupper($institucion['nombre'])],
-        ['icono' => 'identification', 'etiqueta' => 'RUC', 'valor' => $institucion['ruc']],
-        ['icono' => 'map-pin', 'etiqueta' => 'Dirección', 'valor' => $institucion['direccion']],
-        ['icono' => 'globe-americas', 'etiqueta' => 'Departamento', 'valor' => $institucion['ciudad'].', '.$institucion['pais']],
-        ['icono' => 'user-circle', 'etiqueta' => 'Gerente General', 'valor' => $institucion['gerente_general']],
-        ['icono' => 'phone', 'etiqueta' => 'Teléfono', 'valor' => $institucion['telefono']],
-        ['icono' => 'envelope', 'etiqueta' => 'Correo', 'valor' => $institucion['email']],
+        ['icono' => 'building-office-2', 'etiqueta' => 'Institución', 'clave' => 'contacto.ficha.institucion', 'valor' => mb_strtoupper($institucion['nombre'])],
+        ['icono' => 'identification', 'etiqueta' => 'RUC', 'clave' => 'contacto.ficha.ruc', 'valor' => $institucion['ruc']],
+        ['icono' => 'map-pin', 'etiqueta' => 'Dirección', 'clave' => 'contacto.ficha.direccion', 'valor' => $institucion['direccion']],
+        ['icono' => 'globe-americas', 'etiqueta' => 'Departamento', 'clave' => 'contacto.ficha.departamento', 'valor' => $institucion['ciudad'].', '.$institucion['pais']],
+        ['icono' => 'user-circle', 'etiqueta' => 'Gerente General', 'clave' => 'contacto.ficha.gerente_general', 'valor' => $institucion['gerente_general']],
+        ['icono' => 'phone', 'etiqueta' => 'Teléfono', 'clave' => 'contacto.ficha.telefono', 'valor' => $institucion['telefono']],
+        ['icono' => 'envelope', 'etiqueta' => 'Correo', 'clave' => 'contacto.ficha.email', 'valor' => $institucion['email']],
     ], fn (array $dato) => filled($dato['valor']));
 @endphp
 
@@ -30,7 +30,7 @@
                                 </span>
                                 <div>
                                     <dt class="text-xs font-semibold uppercase tracking-wide text-e360-muted">{{ $dato['etiqueta'] }}</dt>
-                                    <dd class="mt-0.5 text-sm font-medium text-e360-heading">{{ $dato['valor'] }}</dd>
+                                    <dd class="mt-0.5 text-sm font-medium text-e360-heading"><x-landing.editable-texto :clave="$dato['clave']" :valor="$dato['valor']" :modo-edicion="$modoEdicion" /></dd>
                                 </div>
                             </div>
                         @endforeach

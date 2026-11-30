@@ -205,13 +205,15 @@ class LandingPageTest extends TestCase
 
         $xpath = new \DOMXPath($documento);
 
-        foreach (['mision-vision', 'valores', 'cursos', 'servicios', 'blog', 'contacto'] as $idSeccion) {
+        foreach (['conocenos', 'mision-vision', 'valores', 'cursos', 'servicios', 'blog', 'contacto'] as $idSeccion) {
             $this->assertGreaterThan(
                 0,
                 $xpath->query("//*[@id=\"{$idSeccion}\"]")->length,
                 "La sección #{$idSeccion} debería existir como elemento propio del DOM en modo edición.",
             );
         }
+
+        $this->assertGreaterThan(0, $xpath->query('//footer')->length, 'El footer debería existir como elemento propio del DOM en modo edición.');
     }
 
     /**

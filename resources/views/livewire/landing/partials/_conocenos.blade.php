@@ -1,11 +1,11 @@
 @php
     $ficha = [
-        ['icono' => 'building-office-2', 'etiqueta' => 'Razón social', 'valor' => $institucion['razon_social']],
-        ['icono' => 'identification', 'etiqueta' => 'RUC', 'valor' => $institucion['ruc']],
-        ['icono' => 'calendar-days', 'etiqueta' => 'Inicio de actividades', 'valor' => $institucion['inicio_actividades']],
-        ['icono' => 'briefcase', 'etiqueta' => 'Actividad', 'valor' => $institucion['actividad']],
-        ['icono' => 'map-pin', 'etiqueta' => 'Sede', 'valor' => $institucion['direccion'].', '.$institucion['ciudad'].', '.$institucion['pais']],
-        ['icono' => 'user-circle', 'etiqueta' => 'Gerente General', 'valor' => $institucion['gerente_general']],
+        ['icono' => 'building-office-2', 'etiqueta' => 'Razón social', 'clave' => 'conocenos.ficha.razon_social', 'valor' => $institucion['razon_social']],
+        ['icono' => 'identification', 'etiqueta' => 'RUC', 'clave' => 'conocenos.ficha.ruc', 'valor' => $institucion['ruc']],
+        ['icono' => 'calendar-days', 'etiqueta' => 'Inicio de actividades', 'clave' => 'conocenos.ficha.inicio_actividades', 'valor' => $institucion['inicio_actividades']],
+        ['icono' => 'briefcase', 'etiqueta' => 'Actividad', 'clave' => 'conocenos.ficha.actividad', 'valor' => $institucion['actividad']],
+        ['icono' => 'map-pin', 'etiqueta' => 'Sede', 'clave' => 'conocenos.ficha.sede', 'valor' => $institucion['direccion'].', '.$institucion['ciudad'].', '.$institucion['pais']],
+        ['icono' => 'user-circle', 'etiqueta' => 'Gerente General', 'clave' => 'conocenos.ficha.gerente_general', 'valor' => $institucion['gerente_general']],
     ];
 @endphp
 
@@ -51,7 +51,7 @@
             <div class="rounded-2xl border border-e360-border bg-white p-6 shadow-sm shadow-e360-heading/5 sm:p-8">
                 <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-e360-secondary-dark">
                     <x-heroicon-o-building-office-2 class="h-4 w-4" aria-hidden="true" />
-                    Ficha institucional
+                    <x-landing.editable-texto clave="conocenos.ficha_titulo" :modo-edicion="$modoEdicion">Ficha institucional</x-landing.editable-texto>
                 </p>
                 <dl class="mt-5 space-y-4">
                     @foreach ($ficha as $dato)
@@ -61,7 +61,7 @@
                             </span>
                             <div>
                                 <dt class="text-xs font-semibold uppercase tracking-wide text-e360-muted">{{ $dato['etiqueta'] }}</dt>
-                                <dd class="mt-0.5 text-sm font-medium text-e360-heading">{{ $dato['valor'] }}</dd>
+                                <dd class="mt-0.5 text-sm font-medium text-e360-heading"><x-landing.editable-texto :clave="$dato['clave']" :valor="$dato['valor']" :modo-edicion="$modoEdicion" /></dd>
                             </div>
                         </div>
                     @endforeach
