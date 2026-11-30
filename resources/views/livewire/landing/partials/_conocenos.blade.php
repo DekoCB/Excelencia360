@@ -23,8 +23,11 @@
             </p>
 
             <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                @foreach ($pilares as $pilar)
-                    <li class="flex items-center gap-3 rounded-xl border border-e360-border bg-white px-4 py-3 text-sm font-medium text-e360-heading transition hover:border-e360-primary/40 hover:shadow-md hover:shadow-e360-primary-deep/5">
+                @foreach ($pilares as $indice => $pilar)
+                    <li wire:key="pilar-{{ $pilar['id'] }}" @class(['relative flex items-center gap-3 rounded-xl border border-e360-border bg-white px-4 py-3 text-sm font-medium text-e360-heading transition hover:border-e360-primary/40 hover:shadow-md hover:shadow-e360-primary-deep/5', 'pr-28' => $modoEdicion])>
+                        @if ($modoEdicion)
+                            <x-landing.elemento-herramientas :id="$pilar['id']" coleccion="pilares" :es-primero="$indice === 0" :es-ultimo="$indice === count($pilares) - 1" />
+                        @endif
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-e360-primary-tint text-e360-primary-deep">
                             <x-dynamic-component :component="'heroicon-o-'.$pilar['icono']" class="h-[18px] w-[18px]" aria-hidden="true" />
                         </span>
@@ -32,6 +35,12 @@
                     </li>
                 @endforeach
             </ul>
+
+            @if ($modoEdicion)
+                <div class="mt-3">
+                    <x-secondary-button type="button" wire:click="editarElemento('pilares', null)" x-on:click="$dispatch('open-modal', 'editar-elemento-landing')">+ Agregar pilar</x-secondary-button>
+                </div>
+            @endif
 
             <div class="mt-8">
                 <x-landing.cta-button href="#mision-vision" variant="ghost" icon="arrow-down" size="sm" class="-ml-4"><x-landing.editable-texto clave="conocenos.cta" :modo-edicion="$modoEdicion">Ver misión y visión</x-landing.editable-texto></x-landing.cta-button>

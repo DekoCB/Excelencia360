@@ -14,8 +14,8 @@
                     <span class="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-e360-surface bg-e360-primary-deep font-brand text-xl font-extrabold text-white shadow-lg shadow-e360-primary-deep/20">
                         {{ $indice + 1 }}
                     </span>
-                    <h3 class="mt-4 font-brand text-lg font-bold text-e360-heading">{{ $paso['titulo'] }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-e360-text">{{ $paso['texto'] }}</p>
+                    <h3 class="mt-4 font-brand text-lg font-bold text-e360-heading"><x-landing.editable-texto :clave="$paso['claveTitulo']" :valor="$paso['titulo']" :modo-edicion="$modoEdicion" /></h3>
+                    <p class="mt-2 text-sm leading-relaxed text-e360-text"><x-landing.editable-texto :clave="$paso['claveTexto']" :valor="$paso['texto']" :modo-edicion="$modoEdicion" /></p>
                 </div>
             @endforeach
         </div>

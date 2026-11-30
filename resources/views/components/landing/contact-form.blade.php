@@ -1,4 +1,4 @@
-@props(['asuntos', 'enviado' => false, 'errorEnvio' => false, 'errors'])
+@props(['asuntos', 'enviado' => false, 'errorEnvio' => false, 'errors', 'modoEdicion' => false])
 
 {{--
     Formulario de contacto. Se renderiza dentro del componente Volt
@@ -28,8 +28,8 @@
             </x-landing.cta-button>
         </div>
     @else
-        <h3 class="font-brand text-xl font-bold text-e360-heading">Envíanos un mensaje</h3>
-        <p class="mt-1 text-sm text-e360-muted">Cuéntanos qué curso o servicio te interesa y te responderemos a la brevedad.</p>
+        <h3 class="font-brand text-xl font-bold text-e360-heading"><x-landing.editable-texto clave="contacto.formulario_titulo" :modo-edicion="$modoEdicion">Envíanos un mensaje</x-landing.editable-texto></h3>
+        <p class="mt-1 text-sm text-e360-muted"><x-landing.editable-texto clave="contacto.formulario_subtitulo" :modo-edicion="$modoEdicion">Cuéntanos qué curso o servicio te interesa y te responderemos a la brevedad.</x-landing.editable-texto></p>
 
         @if ($errorEnvio)
             <div class="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4" role="alert">

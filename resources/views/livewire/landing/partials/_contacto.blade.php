@@ -39,7 +39,7 @@
             </div>
 
             <div wire:ignore.self x-data x-reveal.120 class="lg:col-span-3">
-                <x-landing.contact-form :asuntos="$asuntos" :enviado="$enviado" :error-envio="$errorEnvio" :errors="$errors" />
+                <x-landing.contact-form :asuntos="$asuntos" :enviado="$enviado" :error-envio="$errorEnvio" :errors="$errors" :modo-edicion="$modoEdicion" />
             </div>
         </div>
     </div>

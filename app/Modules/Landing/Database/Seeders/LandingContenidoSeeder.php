@@ -98,11 +98,18 @@ class LandingContenidoSeeder extends Seeder
             'blog.titulo' => 'Blog',
             'blog.vacio_titulo' => 'Pronto publicaremos nuestras primeras entradas',
             'blog.vacio_texto' => 'Estamos preparando artículos y novedades. Mientras tanto, puedes conocer nuestros cursos o escribirnos si tienes una consulta.',
+            'blog.vacio_cta_cursos' => 'Explorar cursos',
+            'blog.vacio_cta_contacto' => 'Contáctanos',
 
             'contacto.eyebrow' => 'Contacto',
             'contacto.subtitulo' => '¿Tienes dudas sobre un curso o un servicio? Escríbenos y te respondemos.',
             'contacto.titulo' => 'Contáctanos',
+            'contacto.formulario_titulo' => 'Envíanos un mensaje',
+            'contacto.formulario_subtitulo' => 'Cuéntanos qué curso o servicio te interesa y te responderemos a la brevedad.',
+
             'contacto.ficha_titulo' => 'Datos institucionales',
+
+            'footer.descripcion' => 'Institución de formación y capacitación en diferentes áreas, en modalidad virtual, orientada a una educación de calidad competitiva.',
         ];
     }
 

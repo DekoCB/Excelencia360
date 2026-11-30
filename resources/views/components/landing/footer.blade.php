@@ -1,3 +1,5 @@
+@props(['modoEdicion' => false])
+
 @php
     $inicio = route('landing');
     $navegacion = [
@@ -22,7 +24,7 @@
             <div class="sm:col-span-2 lg:col-span-1">
                 <x-brand-logo size="md" />
                 <p class="mt-4 max-w-xs text-sm leading-relaxed text-e360-text">
-                    Institución de formación y capacitación en diferentes áreas, en modalidad virtual, orientada a una educación de calidad competitiva.
+                    <x-landing.editable-texto clave="footer.descripcion" :modo-edicion="$modoEdicion">Institución de formación y capacitación en diferentes áreas, en modalidad virtual, orientada a una educación de calidad competitiva.</x-landing.editable-texto>
                 </p>
             </div>
 

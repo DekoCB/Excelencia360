@@ -28,8 +28,8 @@
                     <x-landing.editable-texto clave="blog.vacio_texto" :modo-edicion="$modoEdicion">Estamos preparando artículos y novedades. Mientras tanto, puedes conocer nuestros cursos o escribirnos si tienes una consulta.</x-landing.editable-texto>
                 </p>
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-                    <x-landing.cta-button href="#cursos" size="sm">Explorar cursos</x-landing.cta-button>
-                    <x-landing.cta-button href="#contacto" variant="secondary" size="sm">Contáctanos</x-landing.cta-button>
+                    <x-landing.cta-button href="#cursos" size="sm"><x-landing.editable-texto clave="blog.vacio_cta_cursos" :modo-edicion="$modoEdicion">Explorar cursos</x-landing.editable-texto></x-landing.cta-button>
+                    <x-landing.cta-button href="#contacto" variant="secondary" size="sm"><x-landing.editable-texto clave="blog.vacio_cta_contacto" :modo-edicion="$modoEdicion">Contáctanos</x-landing.editable-texto></x-landing.cta-button>
                 </div>
             </div>
         @endif

@@ -226,9 +226,9 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
             'asuntos' => Institucion::asuntosContacto(),
             'contenido' => $contenido,
             'pasos' => [
-                ['titulo' => $contenido->texto('como_funciona.paso1_titulo', 'Explora un curso'), 'texto' => $contenido->texto('como_funciona.paso1_texto', 'Revisa nuestro catálogo y elige el curso que se ajuste a lo que buscas.')],
-                ['titulo' => $contenido->texto('como_funciona.paso2_titulo', 'Inscríbete'), 'texto' => $contenido->texto('como_funciona.paso2_texto', 'Escríbenos por el formulario de contacto y te guiamos en tu matrícula.')],
-                ['titulo' => $contenido->texto('como_funciona.paso3_titulo', 'Obtén tu certificación'), 'texto' => $contenido->texto('como_funciona.paso3_texto', 'Aprende a tu ritmo en la modalidad virtual y certifícate al finalizar.')],
+                ['claveTitulo' => 'como_funciona.paso1_titulo', 'titulo' => $contenido->texto('como_funciona.paso1_titulo', 'Explora un curso'), 'claveTexto' => 'como_funciona.paso1_texto', 'texto' => $contenido->texto('como_funciona.paso1_texto', 'Revisa nuestro catálogo y elige el curso que se ajuste a lo que buscas.')],
+                ['claveTitulo' => 'como_funciona.paso2_titulo', 'titulo' => $contenido->texto('como_funciona.paso2_titulo', 'Inscríbete'), 'claveTexto' => 'como_funciona.paso2_texto', 'texto' => $contenido->texto('como_funciona.paso2_texto', 'Escríbenos por el formulario de contacto y te guiamos en tu matrícula.')],
+                ['claveTitulo' => 'como_funciona.paso3_titulo', 'titulo' => $contenido->texto('como_funciona.paso3_titulo', 'Obtén tu certificación'), 'claveTexto' => 'como_funciona.paso3_texto', 'texto' => $contenido->texto('como_funciona.paso3_texto', 'Aprende a tu ritmo en la modalidad virtual y certifícate al finalizar.')],
             ],
             'pilares' => $contenido->coleccion('pilares')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
             'propuestaValor' => $contenido->coleccion('propuesta_valor')->map(fn ($elemento) => $elemento->paraTarjeta())->all(),
@@ -272,7 +272,7 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
         @include('livewire.landing.partials._contacto')
     </main>
 
-    <x-landing.footer />
+    <x-landing.footer :modo-edicion="$modoEdicion" />
 
     @can('landing.gestionar')
         <div class="fixed bottom-6 right-6 z-40">
@@ -318,7 +318,7 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
         <x-modal name="editar-elemento-landing" max-width="lg">
             <form wire:submit="guardarElemento" class="space-y-4 p-6">
                 <h2 class="font-brand text-lg font-bold text-e360-heading">
-                    {{ $editandoElementoId ? 'Editar' : 'Agregar' }} {{ ['cursos' => 'curso', 'servicios' => 'servicio', 'valores' => 'valor', 'propuesta_valor' => 'bloque', 'blog' => 'publicación'][$elementoColeccion] ?? 'elemento' }}
+                    {{ $editandoElementoId ? 'Editar' : 'Agregar' }} {{ ['cursos' => 'curso', 'servicios' => 'servicio', 'valores' => 'valor', 'propuesta_valor' => 'bloque', 'blog' => 'publicación', 'pilares' => 'pilar'][$elementoColeccion] ?? 'elemento' }}
                 </h2>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -342,7 +342,7 @@ new #[Layout('layouts.landing')] #[Title('EXCELENCIA 360 | Formación y Capacita
                     <x-input-error :messages="$errors->get('elementoCuerpo')" class="mt-1" />
                 </div>
 
-                @if (in_array($elementoColeccion, ['valores', 'servicios', 'propuesta_valor'], true))
+                @if (in_array($elementoColeccion, ['valores', 'servicios', 'propuesta_valor', 'pilares'], true))
                     <div>
                         <x-input-label for="elementoDatos.icono" value="Ícono (nombre de Heroicons, ej. academic-cap)" />
                         <x-text-input wire:model="elementoDatos.icono" id="elementoDatos.icono" class="mt-1 block w-full" />

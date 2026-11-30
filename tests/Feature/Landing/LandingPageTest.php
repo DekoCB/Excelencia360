@@ -180,6 +180,41 @@ class LandingPageTest extends TestCase
     }
 
     /**
+     * Regresión de un segundo bug encontrado al agregar más secciones
+     * editables: una etiqueta `<li>` con `@class(...)` quedó sin su
+     * `>` de cierre, lo que hacía que el navegador fusionara TODO lo
+     * que venía después (desde Conócenos en adelante) dentro de esa
+     * misma etiqueta mal cerrada -- las secciones siguientes ni
+     * siquiera llegaban a existir como elementos propios, aunque su
+     * texto siguiera presente en el HTML crudo (por eso un simple
+     * assertSee no lo detecta: hace falta parsear el HTML de verdad).
+     */
+    public function test_el_html_en_modo_edicion_queda_bien_formado_y_todas_las_secciones_existen_como_elementos(): void
+    {
+        $direccion = User::factory()->create();
+        $direccion->assignRole(RolEnum::DIRECCION->value);
+
+        $html = Volt::actingAs($direccion)->test('landing.index')
+            ->call('activarModoEdicion')
+            ->html();
+
+        libxml_use_internal_errors(true);
+        $documento = new \DOMDocument;
+        $documento->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($documento);
+
+        foreach (['mision-vision', 'valores', 'cursos', 'servicios', 'blog', 'contacto'] as $idSeccion) {
+            $this->assertGreaterThan(
+                0,
+                $xpath->query("//*[@id=\"{$idSeccion}\"]")->length,
+                "La sección #{$idSeccion} debería existir como elemento propio del DOM en modo edición.",
+            );
+        }
+    }
+
+    /**
      * Regresión del bug reportado: al activar el modo edición, varias
      * secciones quedaban en blanco. La causa real era que el morph de
      * Livewire reseteaba las clases que la directiva x-reveal le había
