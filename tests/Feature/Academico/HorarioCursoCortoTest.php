@@ -330,4 +330,88 @@ class HorarioCursoCortoTest extends TestCase
             ->assertSee('Curso corto: Ofimática Básica')
             ->assertSee('Ofimática Básica');
     }
+
+    /**
+     * Antes de este cambio, un curso corto sin ningún Horario era
+     * invisible en toda la pantalla: ni el calendario ni la lista
+     * parten nunca de Curso, solo de Horario (ver
+     * HorarioService::cursosCortosSinHorario()).
+     */
+    public function test_la_pestana_curso_corto_avisa_de_los_cursos_cortos_sin_horario(): void
+    {
+        $this->actingAs($this->actorCoordinador());
+
+        $sinHorario = Curso::factory()->capacitacion()->create(['nombre' => 'Diseño Gráfico']);
+        $conHorario = Curso::factory()->capacitacion()->create(['nombre' => 'Ofimática Básica']);
+        $this->service()->crear([
+            'curso_id' => $conHorario->id,
+            'docente_id' => User::factory()->create()->id,
+            'aula_id' => Aula::factory()->create()->id,
+            'ciclo_id' => null,
+            'grado_id' => null,
+            'dias' => [
+                ['dia_semana' => DiaSemanaEnum::SABADO, 'hora_inicio' => null, 'hora_fin' => null],
+            ],
+        ]);
+
+        $testable = Volt::test('academico.horarios.index')
+            ->set('calendarioTipo', 'curso_corto');
+
+        $testable->assertSee('Diseño Gráfico')
+            ->assertSee('sin horario asignado');
+
+        $this->assertFalse($testable->viewData('cursosCortosSinHorario')->contains('id', $conHorario->id));
+        $this->assertTrue($testable->viewData('cursosCortosSinHorario')->contains('id', $sinHorario->id));
+    }
+
+    public function test_la_pestana_lista_tambien_avisa_de_los_cursos_cortos_sin_horario(): void
+    {
+        $this->actingAs($this->actorCoordinador());
+
+        Curso::factory()->capacitacion()->create(['nombre' => 'Diseño Gráfico']);
+
+        Volt::test('academico.horarios.index')
+            ->set('vista', 'lista')
+            ->assertSee('Diseño Gráfico')
+            ->assertSee('sin horario asignado');
+    }
+
+    public function test_un_curso_inactivo_no_aparece_como_sin_horario(): void
+    {
+        $this->actingAs($this->actorCoordinador());
+
+        Curso::factory()->capacitacion()->create(['nombre' => 'Curso descontinuado', 'activo' => false]);
+
+        $cursosSinHorario = $this->service()->cursosCortosSinHorario();
+
+        $this->assertFalse($cursosSinHorario->contains('nombre', 'Curso descontinuado'));
+    }
+
+    public function test_crear_horario_para_curso_corto_sin_horario_precarga_el_curso_y_abre_el_modal(): void
+    {
+        $this->actingAs($this->actorCoordinador());
+
+        $curso = Curso::factory()->capacitacion()->create();
+
+        Volt::test('academico.horarios.index')
+            ->call('crearHorarioParaCursoCorto', $curso->id)
+            ->assertSet('mostrarModal', true)
+            ->assertSet('tipo', 'curso_corto')
+            ->assertSet('cursoId', (string) $curso->id)
+            ->assertSet('editandoId', null);
+    }
+
+    public function test_un_usuario_que_solo_puede_ver_no_puede_crear_horario_desde_el_aviso_de_cursos_sin_horario(): void
+    {
+        $usuario = User::factory()->create();
+        $usuario->givePermissionTo('academico.ver');
+        $this->actingAs($usuario);
+
+        $curso = Curso::factory()->capacitacion()->create();
+
+        $testable = Volt::test('academico.horarios.index');
+        rescue(fn () => $testable->call('crearHorarioParaCursoCorto', $curso->id), report: false);
+
+        $testable->assertSet('mostrarModal', false);
+    }
 }

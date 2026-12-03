@@ -317,6 +317,28 @@ new #[Layout('layouts.app')] class extends Component
     }
 
     /**
+     * Atajo desde el aviso de "cursos sin horario asignado" (ver
+     * HorarioService::cursosCortosSinHorario()): abre el mismo modal que
+     * "Nuevo horario" pero con el curso ya elegido, para no repetir el
+     * paso de buscarlo en el selector.
+     */
+    public function crearHorarioParaCursoCorto(int $cursoId): void
+    {
+        Gate::authorize('academico.gestionar');
+
+        $this->resetValidation();
+        $this->reset([
+            'editandoId', 'docenteId', 'aulaId', 'programaEstudioId', 'gradoId', 'conHoraDefinida', 'horarioLibre',
+            'franjasSeleccionadas', 'diasSueltosSeleccionados', 'diasBloques', 'bloquesPorDia',
+        ]);
+        $this->tipo = 'curso_corto';
+        $this->cursoId = (string) $cursoId;
+        $this->cicloId = '';
+        $this->conHoraDefinida = false;
+        $this->mostrarModal = true;
+    }
+
+    /**
      * Al cambiar el tipo (solo posible al crear, no al editar) se limpia
      * el curso elegido: la lista de opciones cambia por completo (solo
      * académicos para Instituto, solo de capacitación para curso corto),
@@ -642,6 +664,7 @@ new #[Layout('layouts.app')] class extends Component
             'horariosPorFranja' => $this->agruparPorFranjaYGrado($horarios),
             'horarioDiasPorDia' => $this->agruparDiasParaLaGrilla($horarios),
             'cursos' => $cursos,
+            'cursosCortosSinHorario' => $service->cursosCortosSinHorario(),
             'docentes' => User::role('docente')->orderBy('name')->get(),
             'aulas' => Aula::query()->where('activa', true)->orderBy('nombre')->get(),
             'programasEstudio' => ProgramaEstudio::query()->where('activo', true)->orderBy('nombre')->get(),
@@ -822,6 +845,10 @@ new #[Layout('layouts.app')] class extends Component
             >Curso corto</button>
         </div>
 
+        @if ($calendarioTipo === 'curso_corto' && $cursosCortosSinHorario->isNotEmpty())
+            @include('livewire.academico.horarios.partials._sin_horario')
+        @endif
+
         @php
             $eventosActivos = $calendarioTipo === 'instituto' ? $eventosInstituto : $eventosCursoCorto;
         @endphp
@@ -836,6 +863,10 @@ new #[Layout('layouts.app')] class extends Component
     @endif
 
     @if ($vista === 'lista')
+        @if ($cursosCortosSinHorario->isNotEmpty())
+            @include('livewire.academico.horarios.partials._sin_horario')
+        @endif
+
         @forelse ($horariosPorFranja as $grupoFranja)
             <div class="mb-6">
                 <h2 class="mb-2 font-display text-lg text-ink">{{ $grupoFranja['label'] }}</h2>

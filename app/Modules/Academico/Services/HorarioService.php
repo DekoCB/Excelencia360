@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Services;
 
 use App\Modules\Academico\Enums\DiaSemanaEnum;
+use App\Modules\Academico\Enums\TipoCursoEnum;
+use App\Modules\Academico\Models\Curso;
 use App\Modules\Academico\Models\Horario;
 use App\Modules\Academico\Models\HorarioDia;
 use App\Modules\Academico\Repositories\Contracts\HorarioRepositoryInterface;
@@ -34,6 +36,25 @@ class HorarioService
     public function deCursoCorto(): Collection
     {
         return $this->horarios->deCursoCorto();
+    }
+
+    /**
+     * Cursos cortos (tipo=capacitación) activos que todavía no tienen
+     * ningún Horario -- hoy la pantalla de Horarios solo lista horarios
+     * ya creados, así que un curso corto sin ninguno queda invisible ahí
+     * (ver Curso::horarios()). Se usan para avisar en la pestaña
+     * "Curso corto" del calendario y ofrecer un atajo para crearlo.
+     *
+     * @return Collection<int, Curso>
+     */
+    public function cursosCortosSinHorario(): Collection
+    {
+        return Curso::query()
+            ->where('activo', true)
+            ->where('tipo', TipoCursoEnum::CAPACITACION)
+            ->whereDoesntHave('horarios')
+            ->orderBy('nombre')
+            ->get();
     }
 
     /**
